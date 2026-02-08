@@ -1,0 +1,467 @@
+%----------------------------------------------------------------------------
+\chapter{ System Architecture and Design}
+%----------------------------------------------------------------------------
+
+\section{Methodology}
+
+\label{sec:methodology}
+
+The development of the Everything Learn platform was guided by an adaptive, iterative methodology, blending principles from Agile software development with a strong emphasis on incremental progress and continuous validation. This approach was chosen to effectively manage the complexity of the project, allowing for a flexible response to challenges while ensuring the steady accumulation of a functional codebase. The process was structured into three distinct phases.
+
+\subsection{Phase 1: Requirements Analysis and Iterative Planning}
+This initial phase focused on translating the project's high-level objectives into a structured, actionable plan.
+
+\begin{itemize}
+    \item \textbf{Core Objective Definition:} The project's purpose was crystallized into a central thesis: ``to provide students and instructors with a unified platform for learning, collaboration, and AI-powered study aids.''
+    
+    \item \textbf{Feature Backlog and Prioritization:} A comprehensive backlog of features was created. This was then rigorously prioritized using a Minimum Viable Product (MVP) mindset. The MVP was defined to include only the core functionalities essential for a functional learning platform: user authentication, course/content management, and AI-assisted study aids. This ensured that development effort was focused on delivering fundamental value early.
+    
+    \item \textbf{Task Decomposition:} Each high-level feature was decomposed into smaller, implementable development tasks. For instance, the ``AI-generated flashcards'' feature was broken down into discrete units: integrating the Cohere API, developing a text processing module, designing the flashcard data model, and implementing the front-end rendering component.
+\end{itemize}
+
+\subsection{Phase 2: Iterative Development and Version Control}
+The implementation phase was organized around short, time-boxed development cycles.
+
+\begin{itemize}
+    \item \textbf{Sprint-Based Execution:} Work was conducted in weekly sprints, where a subset of tasks was selected from the prioritized backlog for completion. This cyclical process fostered focus, provided regular milestones, and created opportunities to re-evaluate priorities based on progress and emerging insights.
+    
+    \item \textbf{Systematic Version Control:} Git and GitHub were employed rigorously throughout this phase. A feature-branch workflow was adopted, where each new feature or fix was developed in an isolated branch. This was followed by peerless code review (self-review against the initial task definition) and integration via merge requests, maintaining a stable and documented code history.
+    
+    \item \textbf{Code Quality and Maintainability:} Adherence to the KISS (Keep It Simple, Stupid) principle was maintained to avoid over-engineering. Code quality was enforced through consistent naming conventions, a modular code structure, and comprehensive inline documentation for complex algorithms, ensuring long-term maintainability.
+\end{itemize}
+
+\subsection{Phase 3: Continuous Integration and Validation}
+This final phase ensured that the implemented software was robust and met the defined requirements.
+
+\begin{itemize}
+    \item \textbf{Validation through Manual Testing:} Each developed feature underwent rigorous manual testing to validate its functionality against the acceptance criteria. This included testing standard use cases, invalid inputs, and edge cases to ensure system stability and a good user experience.
+    
+    \item \textbf{Continuous Integration and Staging:} A philosophy of ``deploy early, deploy often'' was practiced. After the completion of each major feature or at the end of a sprint, the application was integrated and deployed to a staging environment. This practice, akin to a lightweight form of Continuous Integration, allowed for the early discovery of integration issues and provided a realistic setting for functional testing, significantly reducing project risk.
+\end{itemize}
+
+
+
+
+\section{Requirements Analysis}
+\label{sec:requirements-analysis}
+
+To ensure the \emph{Everything Learn} platform is both feature-complete and robust, I derived a structured set of functional and non-functional requirements. These requirements served as the definitive guide for all subsequent design and implementation decisions, ensuring the final product aligned with the project's objectives.
+
+\subsection{Functional Requirements}
+\label{subsec:functional-requirements}
+
+The functional requirements specify the behaviors and features I implemented for the system. They are categorized by core user activities.
+
+\subsubsection*{F1. User Management}
+\begin{itemize}
+    \item \textbf{F1.1} The system shall allow a new user to register for an account by providing a unique email and a password.
+    \item \textbf{F1.2} The system shall allow a registered user to log in securely.
+    \item \textbf{F1.3} The system shall distinguish between at least two user roles: `Student' and `Instructor', with role-based access to features.
+\end{itemize}
+
+\subsubsection*{F2. AI-Powered Study Tools}
+\begin{itemize}
+    \item \textbf{F2.1} The system shall provide a function for users to generate a concise summary from a block of text or uploaded document.
+    \item \textbf{F2.2} The system shall provide a function to automatically generate flashcards (question-answer pairs) from a provided text source.
+\end{itemize}
+
+\subsubsection*{F3. Content Management}
+\begin{itemize}
+    \item \textbf{F3.1} The system shall allow instructors to upload, and students to view and download, lecture materials (documents, slides).
+    \item \textbf{F3.2} The system shall allow students to upload and manage their personal notes.
+    \item \textbf{F3.3} The system shall allow instructors to upload video lectures for on-demand viewing.
+\end{itemize}
+
+\subsubsection*{F4. Interactive and Collaborative Learning}
+\begin{itemize}
+    \item \textbf{F4.1} The system shall display personalized video recommendations based on the user's enrolled courses and activity.
+    \item \textbf{F4.2} The system shall facilitate live, synchronous classes with real-time audio/video communication.
+    \item \textbf{F4.3} The system shall provide a discussion forum where users can create posts, add comments, and reply to others.
+    \item \textbf{F4.4} The system shall allow students to submit assignments and allow instructors to view and manage these submissions.
+    \item \textbf{F4.5} The system shall provide interactive quizzes that give users immediate feedback and scores upon completion.
+\end{itemize}
+
+\subsubsection*{F5. Academic Organization}
+\begin{itemize}
+    \item \textbf{F5.1} The system shall provide a personal task manager (to-do list) where users can create, edit, and mark tasks as complete.
+    \item \textbf{F5.2} The system shall provide a dynamic timetable for users to schedule and visualize their classes and study sessions.
+    \item \textbf{F5.3} The system shall track and visually display a student's progress, such as completed assignments and quiz scores.
+\end{itemize}
+
+\subsection{Non-Functional Requirements}
+\label{subsec:non-functional-requirements}
+
+The non-functional requirements define the quality attributes I designed the system to uphold.
+
+\subsubsection*{NF1. Usability}
+\begin{itemize}
+    \item \textbf{NF1.1} The user interface shall be intuitive enough for a new user to complete registration and access a core feature (e.g., view a lecture) within three minutes without external guidance.
+\end{itemize}
+
+\subsubsection*{NF2. Performance}
+\begin{itemize}
+    \item \textbf{NF2.1} The response time for AI-generated features (summaries, flashcards) shall be less than 10 seconds for a standard text input (under 1000 words).
+    \item \textbf{NF2.2} The application shall support at least 50 concurrent users without a significant increase in page load times (e.g., load times remain under 3 seconds).
+\end{itemize}
+
+\subsubsection*{NF3. Reliability \& Availability}
+\begin{itemize}
+    \item \textbf{NF3.1} The system shall have an uptime of 99.9\% during core operational hours, ensuring it is reliably accessible for learning.
+    \item \textbf{NF3.2} User progress data (e.g., completed tasks, grades) must be persisted accurately and must not be lost due to a routine system restart.
+\end{itemize}
+
+\subsubsection*{NF4. Security}
+\begin{itemize}
+    \item \textbf{NF4.1} All user passwords shall be stored hashed and salted in the database.
+    \item \textbf{NF4.2} User sessions shall be managed securely, and users shall only be able to access data and functionalities permitted for their role.
+\end{itemize}
+
+\subsubsection*{NF5. Maintainability \& Scalability}
+\begin{itemize}
+    \item \textbf{NF5.1} The system shall be built with a modular architecture, allowing new features (e.g., a new AI tool) to be added without modifying the core application logic.
+    \item \textbf{NF5.2} The codebase shall be well-documented, with clear separation of concerns, to facilitate future development and bug fixing.
+\end{itemize}
+
+\subsubsection*{NF6. Compatibility}
+\begin{itemize}
+    \item \textbf{NF6.1} The web application shall be fully functional on the latest versions of major browsers, including Chrome, Firefox, and Safari.
+\end{itemize}
+
+\section{System Architecture}
+ 
+\label{sec:system-architecture}
+
+I designed the Everything Learn platform based on a 3-Tier Architecture. This well-established pattern provides a clear separation of concerns, promoting scalability, maintainability, and security by isolating the user interface, business logic, and data persistence into distinct layers.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{images/Architecture_tTier.png}
+    \caption{The 3-Tier Architecture of the Everything Learn Platform}
+    \label{fig:3-tier-architecture}
+\end{figure}
+
+
+
+\subsection{Tier 1: Presentation Tier (Client-Side)}
+This is the layer with which users directly interact. I built it as a dynamic web application that runs in the user's browser.
+
+\textbf{Technologies I Used:} HTML5, CSS3, Bootstrap, JavaScript (ES6+), and EJS templating.
+
+\textbf{Key Services and Responsibilities:}
+
+\begin{itemize}
+    \item \textbf{Rendering User Interfaces:} It uses EJS templates to dynamically generate the final HTML sent from the server, populated with actual data (e.g., a list of courses, forum posts).
+    
+    \item \textbf{Handling User Interaction:} It captures all user actions---like clicking a ``Generate Summary'' button, submitting a form, or scrolling---and manages the immediate UI response.
+    
+    \item \textbf{Making API Calls:} It communicates with the Application Tier by sending HTTP requests to RESTful API endpoints I defined. For example, when a user requests a summary, the client-side JavaScript sends a POST request to \texttt{/api/generate-summary}.
+    
+    \item \textbf{Processing JSON Data:} It receives responses from the server in JSON (JavaScript Object Notation) format. The client-side JavaScript then parses this JSON to update the UI without a full page reload. For instance, after generating flashcards, the server sends back a JSON array of flashcard objects, and the JavaScript dynamically renders them on the page.
+    
+    \item \textbf{Client-Side Validation:} It performs initial checks on user input (e.g., ensuring an email is in a valid format) before sending it to the server to improve responsiveness and reduce server load.
+\end{itemize}
+
+\subsection{Tier 2: Application Tier (Server-Side)}
+This is the brain of the operation, hosted on a server. I developed it to handle all business logic, process requests, and coordinate between the client and the database.
+
+\textbf{Technologies I Used:} Node.js runtime with the Express.js framework.
+
+\textbf{Key Services and Responsibilities:}
+
+\begin{itemize}
+    \item \textbf{Request Routing:} It acts as a traffic controller, listening for incoming HTTP requests and routing them to the appropriate controller functions based on the URL and HTTP method (GET, POST, etc.).
+    
+    \item \textbf{Business Logic Execution:} This is where the core functionality lives. It contains the logic for user authentication, generating timetables, managing forum posts, and, crucially, integrating with external AI services.
+    
+    \item \textbf{External API Integration (AI Services):} For AI features, my server acts as a client to third-party services. When a request for a summary comes in, my server:
+    \begin{enumerate}
+        \item Takes the user's notes.
+        \item Makes a secure RESTful API call to the Cohere API (or a similar service like OpenAI), sending the request data as a JSON payload.
+        \item Receives the AI's response (e.g., the generated summary) as a JSON object.
+        \item Processes this response and formats it for the frontend.
+    \end{enumerate}
+    
+    \item \textbf{Data Preparation:} It receives data from the Data Tier, processes it, and sends it back to the Presentation Tier as a structured JSON response.
+    
+    \item \textbf{Authentication \& Authorization:} It verifies user login credentials and checks if a logged-in user has permission to perform certain actions (e.g., only instructors can upload videos).
+    
+    \item \textbf{Security Middleware:} I implemented middleware functions to sanitize input, enforce CORS policies, and validate data before it reaches the core logic, protecting against common web attacks.
+\end{itemize}
+
+\subsection{Tier 3: Data Tier (Persistence Layer)}
+This tier is responsible for the secure and reliable storage of all the application's data.
+
+\textbf{Technologies I Used:} PostgreSQL relational database.
+
+\textbf{Key Services and Responsibilities:}
+
+\begin{itemize}
+    \item \textbf{Data Persistence:} It permanently stores all structured data, including user profiles, courses, assignments, forum posts, flashcards, and task lists.
+    
+    \item \textbf{Data Integrity:} By using a relational database, I enforced data relationships and constraints (e.g., a ``task'' must belong to a ``user''). This ensures the data remains accurate and consistent.
+    
+    \item \textbf{Efficient Querying:} It responds to SQL queries sent from the Application Tier, performing complex operations like joining user data with their course enrollments and task lists.
+    
+    \item \textbf{Secure Access:} The database is not directly exposed to the internet. Only the Application Tier is permitted to connect to it, using secure, parameterized queries to prevent SQL injection attacks.
+\end{itemize}
+\section{Database Schema}
+ 
+\label{sec:database-design}
+
+For the \emph{Everything Learn} platform,  I designed and implemented the data persistence layer using \textbf{PostgreSQL}. I selected this relational database management system for its proven reliability, full ACID compliance, and robust support for complex queries. To manage the database efficiently throughout the development process, I used pgAdmin 4 for its comprehensive graphical interface for schema design, query execution, and user management.
+
+The final schema consists of \textbf{11 core tables} that model the platform's key entities and their relationships. I normalized the design to eliminate data redundancy and ensure referential integrity, while carefully considering the query patterns needed to support the application's features for a scalable and maintainable data architecture.
+
+\subsection{Entity-Relationship (ER) Diagram}
+\label{subsec:er-diagram}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{images/ER_Diagram copy.png}
+    \caption{Entity-Relationship Diagram for the Everything Learn Database}
+    \label{fig:er-diagram}
+\end{figure}
+
+
+I designed the Entity-Relationship (ER) diagram, presented in Figure \ref{fig:er-diagram}, to visualize the logical structure of the database. This diagram illustrates the entities, their attributes, and the cardinality of the relationships between them ( one-to-many, many-to-one). It clearly shows how central entities like \texttt{Users} are connected to various aspects of the platform like \texttt{Assignments}, \texttt{Progress}, and \texttt{ForumPosts} through foreign key constraints.
+
+
+\subsection{Key Tables and Schema Rationale}
+\label{subsec:key-tables}
+
+I structured the tables around the core functionalities of the platform. Below is a detailed description of the principal tables and the justification for their design.
+
+\begin{itemize}
+    \item \textbf{Users}
+    \begin{itemize}
+        \item \textbf{Purpose:} Serves as the central identity table for all platform users (students and instructors).
+        \item \textbf{My Design Choices:} I enforced a unique constraint on the \texttt{email} column to serve as a primary login identifier. I included fields for secure password storage (to be hashed) and role-based access control.
+    \end{itemize}
+    
+    \item \textbf{Timetable}
+    \begin{itemize}
+        \item \textbf{Purpose:} Manages personalized schedules for users.
+        \item \textbf{My Design Choices:} I linked it to the \texttt{Users} table via \texttt{user\_id}. I added a \texttt{color} column with a CHECK constraint to ensure only valid HEX color codes are stored, guaranteeing consistency in the UI's calendar view.
+    \end{itemize}
+    
+    \item \textbf{Sessions}
+    \begin{itemize}
+        \item \textbf{Purpose:} Represents live online classes hosted by instructors.
+        \item \textbf{My Design Choices:} I designed this table to store essential session metadata, such as a unique session identifier and the associated subject, to facilitate easy joining and filtering.
+    \end{itemize}
+    
+    \item \textbf{Progress}
+    \begin{itemize}
+        \item \textbf{Purpose:} Tracks a student's completion status for various subjects and content items.
+        \item \textbf{My Design Choices:} To prevent duplicate progress records for the same content, I defined a composite UNIQUE constraint on (\texttt{user\_id}, \texttt{subject}, \texttt{content\_name}). This ensures data accuracy for progress tracking.
+    \end{itemize}
+    
+    \item \textbf{PDFUploads}
+    \begin{itemize}
+        \item \textbf{Purpose:} Manages the life cycle of all files (notes, resources) uploaded to the platform.
+        \item \textbf{My Design Choices:} I included an \texttt{approved} boolean flag to allow for a moderation workflow where instructors or admins can vet content before it becomes widely available.
+    \end{itemize}
+    
+    \item \textbf{ForumPosts}
+    \begin{itemize}
+        \item \textbf{Purpose:} Powers the collaborative discussion forum.
+        \item \textbf{My Design Choices:} I structured this table to support nested conversations by using a self-referencing foreign key , allowing replies to posts and building threaded discussions.
+    \end{itemize}
+    
+    \item \textbf{AssignmentAttempts}
+    \begin{itemize}
+        \item \textbf{Purpose:} Records every assignment submission by a student.
+        \item \textbf{My Design Choices:} I enforced a unique constraint on the \texttt{filename} to prevent duplicate submissions from being stored. The \texttt{user\_id} foreign key directly links each attempt to the student.
+    \end{itemize}
+    
+    \item \textbf{Supporting Tables:} I also created several supporting tables for specific features:
+    \begin{itemize}
+        \item \texttt{Items}: A simple to-do list linked to each user.
+        \item \texttt{ReadBooks}: Tracks personal reading activity and notes.
+        \item \texttt{StudentContact}: Logs student inquiries for support.
+        \item \texttt{Subscribers}: Manages newsletter subscriptions.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Referential Integrity and Constraints}
+\label{subsec:referential-integrity}
+
+To maintain a robust and consistent database state, I enforced referential integrity systematically through foreign key relationships. For instance:
+\begin{itemize}
+    \item \texttt{timetable.user\_id} is a foreign key referencing \texttt{users.user\_id}.
+    \item \texttt{progress.user\_id} references \texttt{users.user\_id}, and \textbf{I configured} this key with \texttt{ON DELETE CASCADE} to automatically clean up a user's progress data if their account is removed.
+    \item \texttt{forumposts.user\_id} and \texttt{assignment\_attempts.user\_id} both reference \texttt{users.user\_id}, ensuring that all forum posts and submissions are tied to a valid user account.
+\end{itemize}
+
+Furthermore, I implemented appropriate \texttt{NOT NULL}, \texttt{UNIQUE}, and \texttt{CHECK} constraints across various tables to ensure that the data entering the database adheres to business rules and maintains high quality.
+
+\section{Use Cases}
+ 
+\label{sec:use-cases}
+
+To clearly define the interactions between users and the \emph{Everything Learn} system, I developed a set of core use cases. Each use case describes a specific goal a user (actor) achieves through their interaction with the platform, illustrating the system's behavior from the user's perspective.
+
+\subsection{Use Case: Manage User Account}
+\label{subsec:uc-manage-account}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/usecases/case1.png}
+    \caption{User Account Management use case}
+    \label{fig:er-diagram}
+\end{figure}
+\textbf{Actor:} Student, Instructor
+
+\textbf{Description:} This use case describes the process by which a new user creates an account or an existing user gains access to the system.
+
+\textbf{Main Success Scenario:}
+\begin{enumerate}
+    \item The user selects ``Register.''
+    \item The system displays the registration form.
+    \item The user enters their email, password, and role (Student/Instructor).
+    \item The system validates that the email is unique and the password meets security criteria.
+    \item The system creates a new user account and hashes the password for storage.
+    \item The system confirms successful registration and redirects the user to the login page.
+    \item The user enters their registered email and password.
+    \item The system verifies the credentials.
+    \item The system creates an authenticated session and redirects the user to their personalized dashboard.
+\end{enumerate}
+
+\textbf{Postcondition:} The user is logged in and can access role-specific features.
+
+\subsection{Use Case: Generate AI Study Aids}
+\label{subsec:uc-ai-study-aids}
+ 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/usecases/case2.png}
+    \caption{ AI-Powered Study Aid generation for Students}
+    \label{fig:er-diagram}
+\end{figure}
+
+\textbf{Actor:} Student
+
+\textbf{Description:} A student uses AI to automatically generate summaries and flashcards from provided text to enhance study efficiency.
+
+\textbf{Main Success Scenario:}
+\begin{enumerate}
+    \item The student navigates to the ``Study Tools'' section.
+    \item The student selects content from their lecture notes or uploads a document.
+    \item The student selects ``Generate Summary'' or ``Generate Flashcards.''
+    \item The system sends the text to the Cohere AI API.
+    \item The system receives the generated content (summary or flashcard set) from the API.
+    \item The system displays the AI-generated content to the student.
+\end{enumerate}
+
+\subsection{Use Case: Manage Course Content}
+\label{subsec:uc-manage-content}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/usecases/case3.png}
+    \caption{ Instructor-led Course Content Management}
+    \label{fig:er-diagram}
+\end{figure}
+\textbf{Actor:} Instructor
+
+\textbf{Description:} An instructor uploads and organizes learning materials, such as video lectures and PDFs, for a course.
+
+\textbf{Main Success Scenario:}
+\begin{enumerate}
+    \item The instructor navigates to their course management page.
+    \item The instructor selects ``Upload Content.''
+    \item The instructor chooses a file (video or document) from their local machine and provides a title and description.
+    \item The system uploads the file to the server and stores its metadata in the database.
+    \item The system confirms the successful upload.
+    \item The content is now available for enrolled students to view and download.
+\end{enumerate}
+
+\textbf{Postcondition:} A new piece of course content is available to students.
+
+\subsection{Use Case: Submit and Grade Assignment}
+\label{subsec:uc-submit-grade}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/usecases/case4.png}
+    \caption{ Assignment Submission and Grading workflow}
+    \label{fig:er-diagram}
+\end{figure}
+\textbf{Actor:} Student, Instructor
+
+\textbf{Description:} A student submits an assignment for a course, and the instructor later reviews and grades it.
+
+\textbf{Main Success Scenario (Student Submits):}
+\begin{enumerate}
+    \item The student navigates to the ``Assignments'' section of their course.
+    \item The student selects the relevant assignment and clicks ``Submit.''
+    \item The student uploads their assignment file.
+    \item The system records the submission time and stores the file, associating it with the student and assignment.
+    \item The system confirms successful submission and grades assignment.
+\end{enumerate}
+
+\subsection{Use Case: Participate in Forum Discussion}
+\label{subsec:uc-forum}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/usecases/case5.png}
+    \caption{ Collaborative Forum Discussion use cases}
+    \label{fig:er-diagram}
+\end{figure}
+\textbf{Actor:} Student, Instructor
+
+\textbf{Description:} A user participates in a collaborative learning discussion by creating a new forum post or replying to an existing one.
+
+\textbf{Main Success Scenario:}
+\begin{enumerate}
+    \item The user navigates to the course discussion forum.
+    \item The user creates a new post by entering a title and question/discussion point.
+    \item The system saves the post and displays it in the forum.
+    \item Another user (student or instructor) views the post and writes a reply.
+    \item The system saves the reply and displays it as part of the post's thread.
+\end{enumerate}
+
+\textbf{Postcondition:} Knowledge is shared collaboratively within the learning community.
+
+\subsection{Use Case: Manage Academic Schedule}
+\label{subsec:uc-schedule}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/usecases/case6.png}
+    \caption{Student Academic Schedule and Task Management}
+    \label{fig:er-diagram}
+\end{figure}
+\textbf{Actor:} Student
+
+\textbf{Description:} A student organizes their academic life by adding personal tasks and scheduling study sessions.
+
+\textbf{Main Success Scenario:}
+\begin{enumerate}
+    \item The student navigates to their ``Timetable'' or ``To-Do'' page.
+    \item To add a task: The student enters a task description then saves it.
+    \item To schedule a session: The student selects a time slot, enters the subject/topic, and saves it to their timetable.
+    \item The system updates the student's dashboard and timetable view accordingly.
+\end{enumerate}
+
+\textbf{Postcondition:} The student's personal task list and schedule are updated.
+
+\subsection{Use Case: Conduct Live Class}
+\label{subsec:uc-live-class}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{images/usecases/case7.png}
+    \caption{ Live Class Hosting by Instructors}
+    \label{fig:er-diagram}
+\end{figure}
+\textbf{Actor:} Instructor
+
+\textbf{Description:} An instructor hosts a synchronous live class session for students.
+
+\textbf{Main Success Scenario:}
+\begin{enumerate}
+    \item The instructor navigates to the ``Live Classes'' section and clicks ``Create New Session.''
+    \item The instructor sets a title, description for the session.
+    \item The system creates a unique session link and makes it available to enrolled students.
+    \item Instructor and students join the session via the link.
+    \item The system facilitates the live audio/video communication using WebRTC.
+    \item The instructor conducts the class, and students can interact via video.
+\end{enumerate}
+
+\textbf{Postcondition:} A live, interactive learning session is conducted.

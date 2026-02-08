@@ -1,0 +1,1139 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\ifLuaTeX
+  \usepackage{luacolor}
+  \usepackage[soul]{lua-ul}
+\else
+  \usepackage{soul}
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+TASK DESCRIPTION
+
+You need to insert the task description in the electronic version in
+place of this page (practically as a screenshot). In the printed
+version, the approved task description downloaded from the thesis portal
+should be inserted in place of this page. The task assignment is valid
+even without departmental signature and stamp.
+
+\includegraphics[width=2.11181in,height=0.59167in,alt={muegyetem}]{media/image1.png}
+
+Budapest University of Technology and Economics
+
+Faculty of Electrical Engineering and Informatics
+
+Department of Automation and Applied Informatics
+
+Bence Kovari
+
+Thesis Guide
+
+\textsc{SUPERVISOR}
+
+BUDAPEST, 2025
+
+\section{Table of Contents}\label{table-of-contents}
+
+\hyperref[abstract]{Abstract \hyperref[abstract]{6}}
+
+\hyperref[introduction]{1 Introduction \hyperref[introduction]{7}}
+
+\hyperref[update-the-document]{1.1 Update the document
+\hyperref[update-the-document]{7}}
+
+\hyperref[bachelors-thesis-or-diploma-thesis]{1.2
+Bachelor\textquotesingle s thesis or diploma thesis
+\hyperref[bachelors-thesis-or-diploma-thesis]{7}}
+
+\hyperref[topic-selection]{1.3 Topic selection
+\hyperref[topic-selection]{7}}
+
+\hyperref[structure-of-the-thesis]{2 Structure of the thesis
+\hyperref[structure-of-the-thesis]{9}}
+
+\hyperref[chapters]{2.1 Chapters \hyperref[chapters]{9}}
+
+\hyperref[task-description]{2.1.1 Task description
+\hyperref[task-description]{9}}
+
+\hyperref[title-page]{2.1.2 Title page \hyperref[title-page]{9}}
+
+\hyperref[table-of-contents-1]{2.1.3 Table of Contents
+\hyperref[table-of-contents-1]{10}}
+
+\hyperref[declaration]{2.1.4 Declaration \hyperref[declaration]{10}}
+
+\hyperref[content-summary]{2.1.5 Content summary
+\hyperref[content-summary]{10}}
+
+\hyperref[introduction-1]{2.1.6 Introduction
+\hyperref[introduction-1]{10}}
+
+\hyperref[literature-review-technologies-and-related-works]{2.1.7
+Literature review, technologies, and related works
+\hyperref[literature-review-technologies-and-related-works]{11}}
+
+\hyperref[refinement-and-detailed-analysis-of-the-task-assignment]{2.1.8
+Refinement and detailed analysis of the task assignment
+\hyperref[refinement-and-detailed-analysis-of-the-task-assignment]{11}}
+
+\hyperref[presentation-of-your-own-work]{2.1.9 Presentation of your own
+work \hyperref[presentation-of-your-own-work]{12}}
+
+\hyperref[results-tests]{2.1.10 Results, tests
+\hyperref[results-tests]{13}}
+
+\hyperref[summary]{2.1.11 Summary \hyperref[summary]{13}}
+
+\hyperref[acknowledgments]{2.1.12 Acknowledgments
+\hyperref[acknowledgments]{14}}
+
+\hyperref[detailed-and-accurate-bibliography]{2.1.13 Detailed and
+accurate bibliography \hyperref[detailed-and-accurate-bibliography]{14}}
+
+\hyperref[list-of-figures-list-of-tables]{2.1.14 List of figures, list
+of tables \hyperref[list-of-figures-list-of-tables]{14}}
+
+\hyperref[appendix]{2.1.15 Appendix \hyperref[appendix]{14}}
+
+\hyperref[other-content-elements]{2.2 Other content elements
+\hyperref[other-content-elements]{14}}
+
+\hyperref[style]{2.2.1 Style \hyperref[style]{14}}
+
+\hyperref[first-person]{2.2.2 First person \hyperref[first-person]{15}}
+
+\hyperref[abbreviations]{2.2.3 Abbreviations
+\hyperref[abbreviations]{15}}
+
+\hyperref[technology-selection]{2.2.4 Technology selection
+\hyperref[technology-selection]{15}}
+
+\hyperref[artificial-intelligence-and-generative-ai-tools]{2.3
+Artificial intelligence and generative AI tools
+\hyperref[artificial-intelligence-and-generative-ai-tools]{16}}
+
+\hyperref[formatting-guidelines]{3 Formatting guidelines
+\hyperref[formatting-guidelines]{17}}
+
+\hyperref[general-guidelines]{3.1 General guidelines
+\hyperref[general-guidelines]{17}}
+
+\hyperref[styles]{3.2 Styles \hyperref[styles]{17}}
+
+\hyperref[headings]{3.3 Headings \hyperref[headings]{18}}
+
+\hyperref[copy-paste]{3.4 Copy, paste \hyperref[copy-paste]{18}}
+
+\hyperref[spelling]{3.5 Spelling \hyperref[spelling]{19}}
+
+\hyperref[typos]{3.5.1 Typos \hyperref[typos]{19}}
+
+\hyperref[spell-checker]{3.5.2 Spell checker
+\hyperref[spell-checker]{19}}
+
+\hyperref[images]{3.6 Images \hyperref[images]{20}}
+
+\hyperref[insertion-formatting]{3.6.1 Insertion, formatting
+\hyperref[insertion-formatting]{20}}
+
+\hyperref[image-quality]{3.6.2 Image quality
+\hyperref[image-quality]{20}}
+
+\hyperref[cross-references]{3.7 Cross-references
+\hyperref[cross-references]{21}}
+
+\hyperref[literature-citations]{3.8 Literature citations
+\hyperref[literature-citations]{22}}
+
+\hyperref[positioning]{3.8.1 Positioning \hyperref[positioning]{22}}
+
+\hyperref[when-should-i-cite]{3.8.2 When should I cite?
+\hyperref[when-should-i-cite]{23}}
+
+\hyperref[word-tips-and-tricks]{3.9 Word tips and tricks
+\hyperref[word-tips-and-tricks]{23}}
+
+\hyperref[navigation-pane]{3.9.1 Navigation pane
+\hyperref[navigation-pane]{23}}
+
+\hyperref[comments]{3.9.2 Comments \hyperref[comments]{23}}
+
+\hyperref[proofreading]{3.9.3 Proofreading \hyperref[proofreading]{24}}
+
+\hyperref[keyboard-shortcuts]{3.9.4 Keyboard shortcuts
+\hyperref[keyboard-shortcuts]{24}}
+
+\hyperref[code-snippets]{3.10 Code snippets
+\hyperref[code-snippets]{24}}
+
+\hyperref[formatting]{3.10.1 Formatting \hyperref[formatting]{24}}
+
+\hyperref[bibliography]{3.10.2 Bibliography \hyperref[bibliography]{26}}
+
+\hyperref[final-touches]{3.11 Final touches
+\hyperref[final-touches]{26}}
+
+\hyperref[further-questions]{4 Further questions
+\hyperref[further-questions]{27}}
+
+\hyperref[_Toc206673004]{5 References \hyperref[_Toc206673004]{28}}
+
+\hyperref[appendix-1]{Appendix \hyperref[appendix-1]{29}}
+
+Student Declaration
+
+I, \textbf{Casimir Reseda}, the undersigned, hereby declare that the
+present BSc/MSc thesis work has been prepared by myself and without any
+unauthorized help or assistance. Only the specified sources (references,
+tools, etc.) were used. All parts taken from other sources word by word,
+or after rephrasing but with identical meaning, were unambiguously
+identified with explicit reference to the sources utilized.
+
+I authorize the Faculty of Electrical Engineering and Informatics of the
+Budapest University of Technology and Economics to publish the principal
+data of the thesis work (author\textquotesingle s name, title, abstracts
+in English and in a second language, year of preparation,
+supervisor\textquotesingle s name, etc.) in a searchable, public,
+electronic and online database and to publish the full text of the
+thesis work on the internal network of the university (this may include
+access by authenticated outside users). I declare that the submitted
+hardcopy of the thesis work and its electronic version are identical.
+
+Full text of thesis works classified upon the decision of the Dean will
+be published after a period of three years.
+
+Budapest, 21 August 2025
+
+...\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots.
+
+Dr. Kővári Bence
+
+\section{Abstract}\label{abstract}
+
+The preparation of a thesis or diploma project constitutes a significant
+milestone in the academic journey of every university student. It offers
+an opportunity to apply the knowledge acquired during one's studies, to
+present results to a broader audience, and to demonstrate professional
+and engineering competence. It must be emphasized, however, that the
+process of writing a thesis entails numerous potential pitfalls.
+Inadequate time management, insufficient proficiency in word processing,
+and a lack of familiarity with the genre-specific conventions essential
+to academic writing may readily lead to a situation in which even a
+substantial and otherwise outstanding piece of software, produced with
+considerable effort, receives a diminished evaluation owing to the
+substandard quality of the accompanying written document.
+
+This guide---while providing a general editorial framework for the
+thesis---also outlines both the explicit and implicit rules governing
+the preparation of a thesis or diploma project. It consolidates the most
+essential aspects of working with Microsoft Word (including headings,
+figures, bibliographic references, and more), as well as the general
+structural and content-related principles that determine the
+organization of such a document. Although no universally applicable
+template can exist, the guide presents recommended proportions and page
+ranges which, if observed, will substantially increase the likelihood of
+producing a thesis of high scholarly quality. Furthermore, the detailed,
+itemized list of requirements may serve not only as a practical aid
+during the writing process but also as a valuable point of reference
+when evaluating the academic work of others.
+
+The knowledge and methodological approach conveyed herein are intended
+not only to facilitate the successful completion of the current task but
+also to enrich, in the long term, the student's repertoire of practical
+techniques in academic writing, word processing, and professional
+document preparation.
+
+\section{Introduction}\label{introduction}
+
+This document, following the editorial principles of thesis and diploma
+project writing, presents recommendations on how such a work should be
+structured and developed. It is important to emphasize that the
+guidelines set forth herein do not represent an official position of the
+university or of any department; their sole purpose is to serve as a
+practical aid in undertaking this substantial task.
+
+The guide is divided into two main sections: Chapter 2 summarizes the
+content-related requirements of the thesis, while Chapter 3 outlines the
+formal expectations. The description assumes the use of the
+Hungarian-language version of Microsoft Word; however, any other word
+processor may, of course, also be used for the preparation of the
+thesis.
+
+\subsection{Update the document}\label{update-the-document}
+
+If you did not download this document from
+\url{https://www.aut.bme.hu/Pages/Gyik/Diploma}, it is possible that you
+do not have the latest version. Before proceeding, it is worth
+downloading the latest version.
+
+\subsection{Bachelor\textquotesingle s thesis or diploma
+thesis}\label{bachelors-thesis-or-diploma-thesis}
+
+You have probably noticed that your instructors and peers alternately
+use the terms diploma thesis and bachelor\textquotesingle s thesis. The
+explanation for this is simple. The document to be submitted at the end
+of BSc training is called a bachelor\textquotesingle s thesis, and the
+one to be submitted at the end of MSc training is called a diploma
+thesis. While one semester is available for preparing a
+bachelor\textquotesingle s thesis, two semesters are available for
+preparing a diploma thesis, so the diploma thesis is generally
+deeper/more comprehensive and about 30\% longer, but apart from this
+there is no formal difference between the two.
+
+\subsection{Topic selection}\label{topic-selection}
+
+The bachelor\textquotesingle s thesis/diploma thesis is basically about
+choosing an IT challenge for yourself (typically implementing software
+at our department), working on it with the guidance of your supervisor,
+and writing down your results and the process leading to them in a 50-70
+page document.
+
+Your topic can be a challenge that you think is pioneering, but it can
+also be a proper "craftsman\textquotesingle s work", when you implement
+the 146th library registration system. Pioneering, novel work is not a
+requirement, whatever you choose as a topic, your only task is to
+analyze the problem with the engineering toolkit you acquired during
+your studies (and expand it if necessary) and give an acceptable
+solution to it. Of course, it is important that the topic motivates you,
+and we have experienced that the application of novel technologies and
+the preparation of solutions are generally more suitable for this. It is
+also worth paying attention not to choose a topic that is trivial for
+you, with which you no longer learn anything. If you really want to
+develop, set a goal that you can achieve, but you also develop with it.
+
+\section{Structure of the thesis}\label{structure-of-the-thesis}
+
+It is very difficult to establish general rules or give stone-carved
+proportions and page numbers, since every work is a little different.
+Here I still try to outline a general diploma
+thesis/bachelor\textquotesingle s thesis structure for you, from which
+you can naturally deviate if the topic requires it.
+
+\subsection{Chapters}\label{chapters}
+
+The thesis consists of several chapters. It is important to see that
+these do not have to be filled in order at all. The proven practice is
+that starting from this template, you delete the descriptive parts, put
+together the main chapters you want to write about with headings 1-2-3,
+in such an extent that the table of contents is 1-2 pages long, then
+depending on your mood and current work, you start filling them with
+content in any order. If you get stuck and feel like
+you\textquotesingle ve written everything (and you\textquotesingle re
+only at 15 pages), get together with a classmate: read each
+other\textquotesingle s thesis and write questions everywhere where
+something is not clear. Often everything is so much in your head that
+you feel like you can\textquotesingle t write more, but others need to
+explain a lot of things in more detail. You have access to all thesis
+works created at our faculty at the
+\url{https://diplomaterv.vik.bme.hu/} portal.
+
+But let\textquotesingle s see what the indispensable structural elements
+are.
+
+\subsubsection{Task description}\label{task-description}
+
+You need to insert the task description in the electronic version in
+place of the first page (practically as a screenshot). In the printed
+version, the approved task description downloaded from the thesis portal
+should be inserted in place of this page. The task assignment is valid
+even without departmental signature and stamp.
+
+\subsubsection{Title page}\label{title-page}
+
+The title of the diploma thesis, university, department, your own name,
+your supervisor\textquotesingle s name and the year of defense.
+Don\textquotesingle t forget to fill in all the data.
+
+\subsubsection{Table of Contents}\label{table-of-contents-1}
+
+Generate the table of contents automatically from the headings. In the
+table of contents, it is enough to handle the first 3 heading levels
+(this template is already set up this way). Pay attention that the table
+of contents (like all fields) must be updated manually if the layout has
+changed or new headings have been added to the document.
+
+\subsubsection{Declaration}\label{declaration}
+
+Delete the parts to be deleted, fill in your name and date everywhere.
+In the printed version, be sure to sign it before submission, it is not
+necessary to sign it in the electronic version.
+
+\subsubsection{Content summary}\label{content-summary}
+
+The next element of the thesis is a maximum 1-page Hungarian-language
+"Összefoglaló" (Summary), and the "Abstract" containing its English
+translation.
+
+The preparation of the content summary has strict genre rules. Although
+it resembles the recommendations seen on the back of books in many ways,
+it is actually much more than a teaser. Based on this, the reader must
+be able to decide whether it is worth reading the thesis, whether it
+contains valuable information for them. Accordingly, the goal is not
+only to create interest, but also to present the results and context. It
+summarizes perfectly compiled recommendations. You can also use the
+abstract of this guide as a reference. {[}1{]}
+
+Tip: it is advisable to write the content summary when you're almost
+finished with the thesis, as by then all the information needed for it
+is assembled.
+
+Attention! In the case of foreign students, the Hungarian-language
+summary can be omitted, but do NOT write a summary for the thesis in
+your native language if your supervisor can't understand it.
+
+\subsubsection{Introduction}\label{introduction-1}
+
+This is where the substantial part of the thesis begins. The length of
+the introduction is 2-5 pages in a bachelor\textquotesingle s thesis,
+3-7 pages in a diploma thesis. Its purpose is to interpret the task,
+describe the motivation, and create the context. As for the style,
+imagine that you are trying to explain to a non-specialist what you did
+and why. Start from far away, e.g. talk about the importance of your
+broadly defined field (web, mobile, etc.), then gradually approach the
+narrower problem you see, and which you are trying to solve in your
+thesis.
+
+A typical mistake is to write as motivation that "I got this task from
+my supervisor". Instead, try to look at things from a broader
+perspective and grasp how your solution/work makes the world better and
+focus on this in the introduction.
+
+You can also mention related technologies but be careful not to fall
+into the traps presented in chapter 2.2.
+
+If you performed your task as part of a team, it is worth mentioning
+this here and separating your own work from the team\textquotesingle s
+results.
+
+A practical closing of the introduction is a subsection that describes
+the further structure of the thesis.
+
+\subsubsection{Literature review, technologies, and related
+works}\label{literature-review-technologies-and-related-works}
+
+The length of the chapter is about 2-5 pages in the case of a
+bachelor\textquotesingle s thesis, 5-10 pages in the case of a diploma
+thesis. The essence of this chapter is to present the foundation on
+which you built your work. If you do more scientific work, here you can
+present the literature, the work and results of others, against which
+you can later define your own. In the case of typical software
+development, you have the opportunity here to briefly present the
+technologies on which you built during your work. It is important that
+you always write about parts relevant to your topic, for example if you
+are creating a webshop in .NET, it is completely unnecessary to write
+about reflection, but it may be more important to mention e.g. jQuery
+technology. This chapter is for those who are professionals, but do not
+specifically deal with this area. Here they can find the foundation that
+will make the continuation understandable.
+
+If you decide to implement a classic task (e.g. creating an interactive
+travel guide application), it is definitely worth mentioning how others
+approached this, and presenting 2-3 popular applications in the field,
+highlighting the ideas you may have taken from them.
+
+\subsubsection{Refinement and detailed analysis of the task
+assignment}\label{refinement-and-detailed-analysis-of-the-task-assignment}
+
+A typical chapter title can be "Architecture", or "Design", its length
+is 3-5 pages in both bachelor\textquotesingle s thesis and diploma
+thesis cases. The task here is no longer storytelling at all, but
+presenting an objective analysis of what the specific task is that needs
+to be implemented, what functional and non-functional requirements there
+are, what the system architecture you designed looks like, what use
+cases there are, and possibly the database schema design can also be
+placed here. This chapter is relatively close to the requirements
+specification according to the "big book".
+
+If you followed/followed some special methodology during development
+(agile in a team, TDD, or something similar), it is also worth
+mentioning here. If it differs from the usual, then it might be worth
+mentioning the development environment and version control in 1-2
+sentences, but it is not worth spending much more on it.
+
+\subsubsection{Presentation of your own
+work}\label{presentation-of-your-own-work}
+
+This block contains one or more major chapters that present the
+technical structure of the completed solution, highlighting the more
+interesting/complex solutions and the justifications for non-obvious
+technological decisions. Its scope is about 30-40 pages in a
+bachelor\textquotesingle s thesis, about 40-50 pages in a diploma
+thesis.
+
+It is very important that, unlike the previous block, the goal here is
+not to create dry documentation. A typical mistake can be that you want
+to present every little detail and function from your program. The
+result of this is usually just numerous long dry lists, which every
+good-hearted examiner skips after the second item....
+
+Imagine that you have to present the software you created to a friend.
+Design a thread of thought along which you want to present it to him.
+For example, you can start with the database, through which you present
+the data model, then the business logic layer built on it, and finally
+the user interface. But you can also proceed horizontally, module by
+module during the presentation of the system. The point is that there
+should be some organizing principle, and within this,
+don\textquotesingle t try to present everything, but concentrate on the
+more interesting, non-trivial solutions.
+
+Bad example:
+
+The WordProcessor class implements the following functions:
+
+\begin{itemize}
+\item
+  AddWord: adds a new word
+\item
+  RemoveWord: deletes the specified word
+\item
+  ChangeWord: changes the selected word
+\item
+  CreateDocument: creates a new document.
+\end{itemize}
+
+The same content correctly:
+
+In my solution, word handling is done by the WordProcessor class. On
+first use, we can create a new document with the CreateDocument
+function, then manipulate its content with various functions.
+
+The above example also shows how the separation of programming elements
+(class names, functions) can be helped by the use of a distinctive
+font/formatting (consistent!).
+
+\subsubsection{Results, tests}\label{results-tests}
+
+This chapter can be 3-5 pages in a bachelor\textquotesingle s thesis,
+6-7 pages in a diploma work. Its purpose is to present your results. For
+example, if you developed an algorithm, here you can show with
+measurements and diagrams what performance it produces compared to your
+different implementations, or even to others\textquotesingle{}
+implementations. If you created a website or mobile application, and
+automated interface tests or unit tests were created for it, or you
+performed user testing, then you can present them here. Here you can
+write about the software\textquotesingle s afterlife, e.g. did it get
+into the Store, did they start using it live, what are the experiences
+with it? It can also happen that you have nothing special to say about
+these, or it is more logical to say them in the previous chapter. In
+such cases, this and the previous chapter can be merged and blended with
+each other.
+
+\subsubsection{Summary}\label{summary}
+
+Summarize your results in 1 page. In first person and past tense. I
+designed, I implemented, I decided, I tested... etc.
+
+Further development possibilities can be placed here in a maximum of 1
+additional page. What shortcomings do you see in the system, and what
+possibilities do you see for its further development?
+
+Many people get confused at the closing of the thesis about what to
+write. Practical advice here is to summarize your personal experiences
+(which can finally be subjective here). What did you learn from this
+project? What is your opinion about the technologies you applied? Did
+you fall in love with Android development, or did you hate it for life?
+Such and similar thoughts can give a pleasant relaxed final word to your
+thesis.
+
+\subsubsection{Acknowledgments}\label{acknowledgments}
+
+In most cases, this is an unnecessary block, just thanking your
+supervisor for their help is not necessary. It is their job to help. It
+is worth dealing with this if, for example, some third party (external
+company, external consultant, your family, etc.) also significantly
+helped your work and you feel it would be important to express your
+gratitude in this form as well. So instead of "Thank you to my family
+and my little dog for standing behind me all the way", acknowledgments
+like "Thank you to XY for their help in debugging JavaScript and to ZX
+for their valuable advice on the application\textquotesingle s
+appearance" make sense.
+
+\subsubsection{Detailed and accurate
+bibliography}\label{detailed-and-accurate-bibliography}
+
+Word generates this for you. Details in chapter 3.8
+
+\subsubsection{List of figures, list of
+tables}\label{list-of-figures-list-of-tables}
+
+In most cases unnecessary.
+
+\subsubsection{Appendix}\label{appendix}
+
+Appendices are supplements to the thesis beyond the main content. This
+can include larger figures, longer example codes, or detailed algorithm
+presentations that are only loosely related to the topic, so you did not
+present them in detail in the body of your thesis. The appendix is not a
+mandatory content element, in many cases it can be completely omitted.
+The length of this section usually does not count to the total length of
+the thesis work.
+
+\subsection{Other content elements}\label{other-content-elements}
+
+\subsubsection{Style}\label{style}
+
+The bachelor\textquotesingle s thesis/diploma thesis is genre-wise
+halfway between a software specification and a literary essay. It is
+important that the descriptions (excluding obviously subjective parts)
+are generally the results of objective analysis, reflecting an
+engineering mindset. However, avoid the dry style of software
+specifications, meaningless lists, and instead try to present your work
+in a narrative style (while maintaining objectivity).
+
+\subsubsection{First person}\label{first-person}
+
+It is essential for the reviewer to be able to clearly distinguish your
+independent work from the work of others. Therefore, it is extremely
+important that you consistently and frequently use first person singular
+sentences and avoid the use of passive sentences. Don\textquotesingle t
+write "This is the class diagram", since this can simply mean that we
+see a class diagram in the figure that you downloaded from the internet,
+but write "In Figure 4, I present the class diagram that I designed for
+my application".
+
+\subsubsection{Abbreviations}\label{abbreviations}
+
+It is a basic rule in your thesis that every abbreviation must be
+explained at least on first use, and either briefly explain what it
+means, or insert a reference that contains the explanation. After this,
+the abbreviation can be used freely.
+
+Look at the example below! Also note that I gave the standard itself,
+not the Wikipedia page, as a source.
+
+Wrong: I wrote the website in HTML.
+
+Correct: I used HyperText Markup Language (HTML) {[}2{]} to describe the
+website.
+
+\subsubsection{Technology selection}\label{technology-selection}
+
+In many cases, several different technologies are available to solve a
+problem. If your task assignment already stipulated the use of one
+technology (e.g. .NET, Java, etc.), then you don\textquotesingle t owe
+any explanation for this, you use what your task was.
+
+If otherwise the task assignment did not refer to technological choice,
+then there is no problem, as long as your choice falls on some
+mainstream technology, you probably don\textquotesingle t need to
+explain (the .NET VS Java example falls into this category).
+
+If several technologies with different advantages and disadvantages are
+available to implement a task (e.g. WinUI VS WPF) and you
+don\textquotesingle t choose the obviously more modern one (e.g. you
+want to solve a task in WinForms) then it is definitely necessary to
+justify this (e.g. in the banking environment where I work, this is
+currently the supported development platform).
+
+In any case, avoid explanations and subjective arguments: "I chose the
+iOS platform because I think it\textquotesingle s much better than
+Android" - examiners love to tear such sentences apart. Instead, treat
+the technology choice as a fact: "I implemented my solution on the iOS
+platform".
+
+\subsection{Artificial intelligence and generative AI
+tools}\label{artificial-intelligence-and-generative-ai-tools}
+
+The Faculty supports both instructors and students in using generative
+artificial intelligence (AI). Generative AI is the most impactful IT
+innovation of the last decade, making engineering work more efficient.
+It is important that both students and instructors become experts in
+this technology: they should be able to use it at a skill level, become
+familiar with its strengths and the problems arising from its use. We
+encourage all citizens of the Faculty to make the most of the
+capabilities of generative AI to make learning and teaching more
+efficient, within the framework of ethical application. When using the
+tools, however, it is important to adhere to the Faculty guidelines,
+please study them carefully:
+
+\url{https://vik.bme.hu/hallgatoknak/altalanos/mi-hasznalat-ajanlasok}
+
+\section{Formatting guidelines}\label{formatting-guidelines}
+
+This chapter compiles those indispensable elements that you need to use
+from Word\textquotesingle s toolkit during thesis preparation. Be sure
+to read through it once, in case there are any new features among them.
+
+\subsection{General guidelines}\label{general-guidelines}
+
+The diploma thesis should be on standard A4 size pages. The pages should
+be prepared with mirror margins (2.5cm everywhere, with 1cm binding on
+the left side). The default font is 12-point Times New Roman, with
+one-and-a-half line spacing. Always print on one side only, so text goes
+on only one side of each sheet, the "back side" remains empty.
+
+Every page - except for the first four structural elements - must have a
+page number.
+
+Chapters must be numbered with decimal numbering. Figures must be
+inserted in the appropriate place, numbered decimally by chapter and
+provided with an expressive title.
+
+Literature citations in the text can be done in the Harvard system (by
+giving the author and year) or numbered. The complete list should appear
+at the end of the text in alphabetical order by name (in case of
+numbered literary references, in order of reference). However, the
+titles of scholarly sources must always be given in the original
+language, possibly with the translation in parentheses. All publications
+listed must be referenced in the text.
+
+This template is designed according to the above requirements, so you
+generally don\textquotesingle t need to deal with them separately.
+
+\subsection{Styles}\label{styles}
+
+The consistency of Word texts can be most easily guaranteed with the
+help of styles. I recommend that you pin the style toolbar to the right
+side, so you can continuously track what style you are working with, and
+switching between styles is often more convenient to handle here than on
+the top toolbar.
+
+\begin{figure}
+\centering
+\includegraphics[width=1.664in,height=1.37278in,alt={A képen szöveg, képernyőkép, Betűtípus, szám látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image2.png}
+\caption{Figure 1: Pin the style bar}
+\end{figure}
+
+\subsection{Headings}\label{headings}
+
+For chapter titles, we use Heading 1-4 styles. For such comprehensive
+work, deeper chapter levels than Heading 4 are rarely needed, if this
+still arises, it is often better to reconsider the chapter structure.
+
+You should avoid situations when a chapter title is immediately followed
+by a subchapter title (another heading). There should be at least a few
+lines of introductory text following every heading.
+
+Tip: You can quickly modify the current level of chapter titles with the
+alt+shift+{[}1\textbar2\textbar3{]} key combinations.
+
+\subsection{Copy, paste}\label{copy-paste}
+
+Copy-paste is the biggest killer of beautiful formatting. If you move
+details within your thesis, and you have used styles consistently, you
+can\textquotesingle t really mess up anything. However, if you copy text
+from an external source, it is worth always doing the paste without
+formatting. Word always offers this option after pasting.
+
+If you move a text section with a cut/paste pair that had automatic
+numbering (literature reference, figure, table), then pay attention that
+the numbers are not updated automatically.
+
+\begin{figure}
+\centering
+\includegraphics[width=1.54112in,height=1.03333in,alt={A képen szöveg, képernyőkép, Betűtípus, diagram látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image3.png}
+\caption{Figure 2: Paste without formatting}
+\end{figure}
+
+Your thesis contains numerous automatically calculated fields (figure
+numbers, literature references, table of contents, etc.). Word does not
+maintain these automatically. It is worth updating the field values
+regularly (but definitely before submission/printing/pdf generation). To
+do this, select the entire document (ctrl+A), then choose the "field
+update" option from the pop-up menu.
+
+\subsection{Spelling}\label{spelling}
+
+There is no excuse for bad spelling. In this chapter, I warmly recommend
+that you have a friend/family member read through your finished thesis
+to filter out the smaller, hiding mistakes.
+
+\subsubsection{Typos}\label{typos}
+
+This happens to everyone. A good spell checker will catch most typos.
+
+\subsubsection{Spell checker}\label{spell-checker}
+
+It is a matter of personal taste what tool (LaTeX/Word) and within that
+what language version you work with, however you must ensure that you
+have a spell checker that matches the language of your thesis. Editing a
+document without this is like programming on paper....
+
+Pay attention that Word allows multiple languages in one document, and
+the language of externally inserted texts is sometimes determined by the
+source page/source document. It is worth forcing in these cases that the
+language of the entire section/document be set to the appropriate
+language. It is worth testing the spell checker from time to time. If
+you type in a misspelled word and it doesn\textquotesingle t underline
+it in red, then there\textquotesingle s probably something wrong with
+your settings.
+
+\begin{figure}
+\centering
+\includegraphics[width=4.496in,height=2.01923in,alt={A képen szöveg, szoftver, Betűtípus, szám látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image4.png}
+\caption{Figure 3: setting the language of the spellchecker}
+\end{figure}
+
+\subsection{Images}\label{images}
+
+You will probably need numerous figures in your thesis, but when using
+them, it is worth paying attention to a few things.
+
+\subsubsection{Insertion, formatting}\label{insertion-formatting}
+
+Use the Image style for images.
+
+You can add an image caption by right-clicking on the image and
+selecting Insert Caption..., so it will automatically be in Caption
+style and handle numbering as well.
+
+\begin{figure}
+\centering
+\includegraphics[width=5.22431in,height=0.51181in]{media/image5.png}
+\caption{Figure 4: Sample caption}
+\end{figure}
+
+It is always worth adding a brief explanation next to the figure number.
+Images can be inserted in Word with numerous setting modes. You will
+experience that the most practical for you will be the "in line with
+text" arrangement, since the figure stays nicely together with the text
+this way. During page breaks, you can solve the problem of large empty
+areas in your thesis by modifying the size of the figures.
+
+\subsubsection{Image quality}\label{image-quality}
+
+The use of raster (i.e. non-vector graphics) images requires special
+care. These look excellent on your 90 dpi monitor, but when printed on
+600/1200 dpi printers they will be extremely poor next to the beautiful,
+pixel-free texts and vector graphics figures. To see what you can
+expect, let\textquotesingle s look at the previous figure at 5x
+magnification.
+
+\begin{figure}
+\centering
+\includegraphics[width=4.304in,height=1.35508in]{media/image6.png}
+\caption{Figure 5: low resolution images will have poor quality}
+\end{figure}
+
+So if possible, let\textquotesingle s use vector graphics figures, i.e.
+copy diagrams, source code, etc. to our document with direct copy-paste
+solution, not through screenshots.
+
+If the use of raster images is unavoidable, then try to put in the
+highest resolution image possible. Although you may not necessarily see
+the difference on the screen, the printer will be able to use the higher
+resolution image. Figure 6, for example, is very high resolution, which
+you can also see if you zoom in.
+
+\begin{figure}
+\centering
+\includegraphics[width=1.29167in,height=2.11615in,alt={A képen szöveg, képernyőkép, Betűtípus, szám látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image7.png}
+\caption{Figure 6: the resolution of this figure is 460*750 pixels}
+\end{figure}
+
+Pay attention that when saving to PDF, Word by default significantly
+degrades the quality of images, and even makes raster images from vector
+graphics. If you want to do printing based on PDF, it is worth using
+external software for Word-PDF conversion, or thoroughly playing with
+Word settings.
+
+\subsection{Cross-references}\label{cross-references}
+
+If you want to refer to a figure or previous chapter, use
+Word\textquotesingle s "References/Cross-reference" menu item. Avoid
+direct conjugation of the inserted texts, as this can easily change if
+the source changes. For chapters and figures, never refer to them with
+their full text, only with their number ("Label and number only"). This
+is illustrated in Figure 7.
+
+\begin{figure}
+\centering
+\includegraphics[width=3.19087in,height=1.95283in,alt={A képen szöveg, elektronika, képernyőkép, szoftver látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image8.png}
+\caption{Figure 7: inserting reference to a figure}
+\end{figure}
+
+Tip: it is worth avoiding phrases like "on the previous page", "on the
+next page", since the final position of figures may still change during
+typesetting.
+
+\subsection{Literature citations}\label{literature-citations}
+
+Word offers a convenient and well-usable function for handling
+literature citations. When you want to refer to an external work,
+website, book, lecture, etc. in your thesis, use the
+"references/citations\&bibliography" menu item. Here you can add
+individual works and their related author data. For journal articles,
+the authors should be accompanied by the exact title, journal title,
+volume, number, page number from-to. Journal titles should only be
+abbreviated if they are very well known or very long. When specifying
+Internet references, it is important to give the author and title of the
+page before the access path (since the link may become inaccessible
+after a while), as well as the time of access.
+
+\begin{figure}
+\centering
+\includegraphics[width=1.46226in,height=0.9275in,alt={A képen szöveg, Betűtípus, képernyőkép, diagram látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image9.png}
+\caption{Figure 8: citations}
+\end{figure}
+
+Individual source works can be referenced in the thesis text using the
+"references/insert citation" menu item. Make sure to use the IEEE style.
+
+\subsubsection{Positioning}\label{positioning}
+
+Literature references can appear in the body text, in figure text and in
+tables, but never in chapter titles. Even if a given source refers to an
+entire paragraph/chapter, it is enough to mention it after the first
+sentence/first paragraph. In the case of literally quoted text at the
+end of the quote, in the case of figures taken from external sources,
+reference the source in the image caption.
+
+\subsubsection{When should I cite?}\label{when-should-i-cite}
+
+For every image, text section taken from external sources, texts whose
+formulation you used external sources for, and when mentioning
+statements/technologies/algorithms that are not necessarily obvious to
+an average educated reader. In terms of magnitude, it is appropriate to
+mention an average of 10-20 external sources in a
+bachelor\textquotesingle s thesis, an average of 20-30 in a diploma
+thesis. When choosing sources, if possible, strive to find printed
+sources, these can be journal articles, books, book chapters, guides,
+university notes, etc., and only refer to websites or Wikipedia if you
+haven\textquotesingle t found such.
+
+\subsection{Word tips and tricks}\label{word-tips-and-tricks}
+
+\subsubsection{Navigation pane}\label{navigation-pane}
+
+Since you will most likely not fill the chapters with content in order,
+it is worth turning on the navigation pane (view/navigation pane). This
+provides quick and simple search and jumping possibilities between
+chapters.
+
+\begin{figure}
+\centering
+\includegraphics[width=3.30004in,height=1.912in,alt={A képen szöveg, képernyőkép, szoftver, szám látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image10.png}
+\caption{Figure 9: Navigation pane}
+\end{figure}
+
+\subsubsection{Comments}\label{comments}
+
+With the review/comment menu item, you can attach comments to any part
+of the text. Your supervisor will love to use this to formulate their
+observations, but it can also be useful for you to mark those parts
+where you still need to return. It is important that before printing,
+delete all comments or set separately that comments should not appear in
+the print.
+
+\subsubsection{Proofreading}\label{proofreading}
+
+Your supervisor, or others you ask to read through your thesis, can most
+easily correct your thesis using the proofreading function so that you
+can also see the corrections. For reading through, it is therefore worth
+turning on the "track changes" function and setting the system to show
+"all markup".
+
+When you get a proofread version back from someone, use the "Review
+pane", so not a single correction can escape your attention, and you can
+accept or reject each one as needed.
+
+\begin{figure}
+\centering
+\includegraphics[width=3.03186in,height=0.832in,alt={A képen szöveg, képernyőkép, Betűtípus, sor látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image11.png}
+\caption{Figure 10: make sure, you now all these functions!}
+\end{figure}
+
+\subsubsection{Keyboard shortcuts}\label{keyboard-shortcuts}
+
+Word allows you to bind any function to a keyboard shortcut. Use the
+"customize keyboard shortcuts" function to assign keyboard shortcuts to
+the most frequently used buttons.
+
+It is also worth assigning keyboard shortcuts to basic styles.
+
+\subsection{Code snippets}\label{code-snippets}
+
+We can illustrate our more interesting and complex programming solutions
+by inserting code snippets. It is important that the size of the
+inserted code snippet is proportional to its importance, so it is rarely
+worth inserting more than a "paragraph\textquotesingle s worth" of code
+at once. If we want to present a more complex (even multi-page)
+algorithm, it is better to put its code in the appendix.
+
+\subsubsection{Formatting}\label{formatting}
+
+When formatting code snippets, let\textquotesingle s avoid wasting
+space, and try to prevent line breaking that reduces readability, even
+at the cost of modifying the source code. Two practical tips for Visual
+Studio:
+
+Before copying, it is worth reducing the indentation level from 4 to 2
+characters, then reformatting the code snippet to be copied (ctrl+K,
+ctrl +D), alternatively you can of course delete unnecessary spaces from
+the code afterwards.
+
+\begin{figure}
+\centering
+\includegraphics[width=4.11321in,height=2.21063in,alt={A képen szöveg, képernyőkép, szám, Betűtípus látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image12.png}
+\caption{Figure 11: Indenting in Visual Studio}
+\end{figure}
+
+When selecting the code snippet to be copied, hold down ALT. This way we
+can limit the selection to the really relevant parts.
+
+\begin{figure}
+\centering
+\includegraphics[width=2.59434in,height=1.45454in,alt={A képen szöveg, képernyőkép, Betűtípus, szám látható Előfordulhat, hogy az AI által létrehozott tartalom helytelen.}]{media/image13.png}
+\caption{Figure 12: select a code block by using ALT+mouse}
+\end{figure}
+
+Avoid using images, but work with directly inserted code snippets. Codes
+copied from Visual Studio basically look good, use the Code style for
+further beautification.
+
+\hl{static void Main(string{[}{]} args)}
+
+\hl{\{}
+
+\hl{var ci = new CultureInfo("en-us");}
+
+\hl{ci.NumberFormat.CurrencySymbol = "";}
+
+\hl{Thread.CurrentThread.CurrentCulture = ci;}
+
+\hl{Console.WriteLine(ci);}
+
+\hl{Console.WriteLine("\{0:c\}", 5.66);}
+
+\hl{\}}
+
+\subsubsection{Bibliography}\label{bibliography}
+
+We format the references in the Bibliography with Bibliography line
+style, and highlight their titles with Bibliography source style.
+
+We place references in the text with the Insert cross-reference function
+(example of a reference inserted this way: Error! Reference source not
+found.), so they are automatically updated when references are
+rearranged.
+
+\subsection{Final touches}\label{final-touches}
+
+After you've have finished the documentation, let\textquotesingle s not
+forget the following steps:
+
+Cross-reference updates: after selecting the entire text (Ctrl+A), press
+the F9 key, and Word will update all cross-references. At this time,
+check that the text "Error! Bookmark does not exist." does not appear
+anywhere.
+
+Document properties specification: filling in meta data related to the
+document (author, title, keywords, etc.). This is what the Document
+Properties panel is for, which can be accessed via File / Information /
+Properties / Show Document Panel.
+
+Appearance check in PDF: the best test at the end is if we create a PDF
+from the document and check it.
+
+\section{Further questions}\label{further-questions}
+
+In this document, we tried to answer the most frequently asked questions
+about thesis preparation. If you have questions about topic selection,
+submission, external topics, etc., it is worth visiting our knowledge
+base:
+
+\url{https://zarovizsga.aut.bme.hu/articles}
+
+\section{References}\label{references}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.0417}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.9583}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+{[}1{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+P. Koopman, "How to Write an Abstract," október 1997. {[}Online{]}.
+Available:
+https://users.ece.cmu.edu/\textasciitilde koopman/essays/abstract.html.
+{[}Accessed 20 október 2015{]}.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[}2{]} & W3C, "HTML, The Web's Core Language," {[}Online{]}. Available:
+http://www.w3.org/html/. {[}Accessed 20 október 2015{]}. \\
+{[}3{]} & K. Nahtkasztlija, "Az idegen szavak toldalékolása," június
+2009. {[}Online{]}. Available:
+http://www.pcguru.hu/blog/kredenc/az-idegen-szavak-toldalekolasa/5062. \\
+\end{longtable}
+
+\section{Appendix}\label{appendix-1}
+
+\end{document}

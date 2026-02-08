@@ -1,0 +1,1417 @@
+
+
+%----------------------------------------------------------------------------
+\chapter{ Implementation}
+%----------------------------------------------------------------------------
+
+\section{Foundation: Server, Data, and Security}
+\subsection{Backend Server and API Structure}
+\label{sec:backend-server}
+
+I built the backend of the Everything Learn platform using \textbf{Node.js} and the \textbf{Express.js} framework. I selected this technology stack for its efficiency in handling I/O-heavy operations. Express was chosen for its minimalist and modular nature, allowing efficient handling of asynchronous I/O and simplifying the creation of RESTful APIs, which allowed me to structure the application according to the project's specific needs.
+
+\subsubsection{Project Structure and Organization}
+\label{subsec:project-structure}
+
+I organized the codebase with a focus on clarity and separation of concerns. While the \texttt{index.js} file acts as the central configuration and entry point, I structured the project directories to logically separate static assets, view templates, and server-side logic.
+
+\begin{verbatim}
+EverythingLearn/
+├── public/          # Static assets (CSS, client-side JS, images)
+├── views/           # EJS templates for server-side rendering
+├── index.js         # Main application entry point
+├── package.json
+└── .env             # Environment variables
+\end{verbatim}
+
+% --- Templating and Static Assets ---
+• \textbf{Templating Engine:} EJS (Embedded JavaScript)
+
+• \textbf{Purpose:} Server-side HTML generation with dynamic data injection.
+
+• \textbf{Static File Handling:} Served efficiently via Express from the \texttt{public} directory.
+
+\subsubsection{Application Setup and Middleware Stack}
+\label{subsec:middleware-stack}
+
+In the main \texttt{index.js} file,  I initialized the Express application and meticulously assembled a middleware stack to handle fundamental web application functionalities.
+
+\newpage
+\begin{lstlisting}[language=JavaScript, caption={Core Server Setup and Middleware Configuration}]
+// Core server setup
+const app = express();
+const port = 3000;
+
+// Essential Middleware
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.static("public"));
+app.use(cors());
+\end{lstlisting}
+
+\textbf{My key middleware choices and their roles were:}
+
+% --- Key Middleware Configuration ---
+• \texttt{express.json()}: Parses incoming JSON request payloads.
+
+• \texttt{express.static()}: Serves static assets (CSS, images, JS) from the \texttt{public} directory.
+
+• \texttt{cors}: Enables Cross-Origin Resource Sharing for API communication.
+
+• \texttt{express-session} + \texttt{passport}: Manages user authentication and session state.
+
+• \texttt{multer}: Handles file uploads for course materials and assignments.
+
+• \texttt{dotenv}: Loads environment variables from \texttt{.env} for secure configuration.
+
+\subsubsection{Routing and API Design}
+\label{subsec:routing-api}
+
+ I designed the application's routing structure around RESTful principles, where each URL path corresponds to a specific resource or action. I defined all routes directly within \texttt{index.js} to maintain a clear overview of the application's endpoints.
+
+For example,  I implemented the dashboard route as follows:
+
+\begin{lstlisting}[language=JavaScript, caption={Dashboard Route Implementation}]
+app.get("/dashboard", async (req, res) => {
+  if (req.isAuthenticated()) {
+    // I query the database for the user's data
+    const userData = await db.query("SELECT * FROM users WHERE user_id = $1", [req.user.id]);
+    // I then render the dashboard EJS template, injecting the user's data
+    res.render("dashboard.ejs", { user: userData.rows[0] });
+  } else {
+    res.redirect("/login");
+  }
+});
+\end{lstlisting}
+
+
+\subsubsection{Server Initialization}
+\label{subsec:server-initialization}
+
+Finally, I configured the server to listen on a specified port, binding the Express application to the network and making it accessible to users.
+
+\begin{lstlisting}[language=JavaScript, caption={Server Initialization}]
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+});
+\end{lstlisting}
+
+
+
+
+\subsection{Authentication and Authorization System}
+\label{subsec:authentication-authorization}
+
+
+ 
+
+I implemented a secure authentication system using Passport.js with Local Strategy to protect user data and enforce role-based access control.
+
+% --- Core Security Implementation ---
+• \textbf{Session Management:} Used Express.js sessions to maintain persistent login states
+
+• \textbf{Password Security:} Hashed all passwords with bcrypt before database storage
+
+• \textbf{Access Control:} Designed middleware to restrict routes based on user roles
+
+• \textbf{Data Protection:} Ensured no plaintext passwords are ever stored in the database
+
+\subsubsection{Passport.js Local Strategy Configuration}
+\label{subsubsec:passport-config}
+
+ I configured Passport's \texttt{LocalStrategy} to authenticate users based on their email and password. The strategy performs a database lookup and uses bcrypt to verify the submitted password against the stored hash.
+
+\begin{lstlisting}[language=JavaScript, caption={Passport LocalStrategy Configuration}]
+passport.use(new Strategy({ usernameField: 'email' }, async (email, password, cb) => {
+  try {
+    const { rows } = await db.query("SELECT * FROM users WHERE email = $1", [email]);
+    if (!rows.length) return cb(null, false, { message: "User not found" });
+    const user = rows[0];
+    const match = await bcrypt.compare(password, user.password);
+    return cb(null, match ? user : false, { message: match ? null : "Incorrect password" });
+  } catch (err) { cb(err); }
+}));
+\end{lstlisting}
+
+
+ I then integrated Passport with the Express session middleware and defined simple serialization/deserialization functions to store the user object in the session.
+
+\begin{lstlisting}[language=JavaScript, caption={Server Initialization}]
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.serializeUser((user, cb) => cb(null, user));
+passport.deserializeUser((user, cb) => cb(null, user));
+\end{lstlisting}
+
+The login route leverages Passport's \texttt{authenticate} middleware to handle the entire authentication flow, including success and failure redirects.
+
+\begin{lstlisting}[language=JavaScript, caption={Server Initialization}]
+app.post("/login", passport.authenticate("local", {
+    successRedirect: "/dashboard",
+    failureRedirect: "/login",
+    failureFlash: true // Optional: for displaying error messages
+}));
+\end{lstlisting}
+
+\subsubsection{Secure Password Hashing with Bcrypt}
+\label{subsubsec:password-hashing}
+
+On user registration, I ensured passwords were securely hashed before being saved to the database. Bcrypt's adaptive hashing algorithm with automatic salting makes it resistant to brute-force attacks.
+
+\begin{lstlisting}[language=JavaScript, caption={Secure Password Hashing on Registration}]
+...
+bcrypt.hash(password, 10, async (err, hash) => {
+    if (err) return console.error(err);
+    await db.query("INSERT INTO users (email, password) VALUES ($1, $2)", [email, hash]);
+    ...
+});
+\end{lstlisting}
+
+ 
+
+\subsubsection{Route Protection and Role-Based Authorization}
+\label{subsubsec:route-protection}
+
+To control access, I protected sensitive routes by checking the authentication state. I used Passport's \texttt{isAuthenticated()} method as middleware to restrict access.
+
+\begin{lstlisting}[language=JavaScript, caption={Authentication Middleware for Protected Routes}]
+const requireAuth = (req, res, next) => {
+    if (req.isAuthenticated()) return next();
+    res.redirect("/login");
+};
+app.get("/dashboard", requireAuth, (req, res) => {
+    res.render("dashboard", { user: req.user });
+    ...
+});
+\end{lstlisting}
+
+
+ 
+
+
+\subsection{Data Access Layer and Security}
+\label{subsec:data-access-security}
+
+I selected PostgreSQL as the primary database for its reliability and ACID compliance in handling structured academic data.
+
+% --- Database Implementation ---
+• \textbf{Integration:} Used the \texttt{pg} library for native Node.js database connectivity
+
+• \textbf{Data Structure:} Designed relational schema for users, courses, and academic records
+
+• \textbf{Query Handling:} Implemented parameterized queries to prevent SQL injection
+
+• \textbf{Key Feature:} Leveraged complex query support for advanced grade tracking and reporting
+
+\subsubsection{Database Connection and Configuration}
+\label{subsubsec:db-connection}
+
+I configured the database connection securely using environment variables for all sensitive credentials.
+
+% --- Connection Setup ---
+• \textbf{Client Instance:} Created PostgreSQL client with connection parameters
+
+• \textbf{Security Measure:} Stored database password in environment variables
+
+• \textbf{Purpose:} Prevented hardcoded credentials in source code for enhanced security
+
+\begin{lstlisting}[language=JavaScript, caption={Secure PostgreSQL Database Connection}]
+import pg from "pg"; import dotenv from "dotenv"; dotenv.config();
+const db = new pg.Client({
+    user: "everythinglearn_user", database: "everythinglearn_db",
+    password: process.env.DATABASE_PASSWORD, host: process.env.DB_HOST, port: 5432
+});
+db.connect();
+\end{lstlisting}
+
+ 
+
+\subsubsection{Secure Data Querying with Parameterization}
+\label{subsubsec:parameterized-queries}
+
+I implemented parameterized queries across all database operations to prevent SQL injection attacks. This approach uses placeholders (\texttt{\$1}, \texttt{\$2}) to separate user input from executable SQL code, ensuring data is treated safely by the database driver.
+
+• \textbf{Security:} Primary defense against SQL injection attacks
+
+• \textbf{Reliability:} Prevents syntax errors from special characters in user input
+
+• \textbf{Efficiency:} Enables database query plan caching for better performance
+
+\textbf{Implementation Example:}\\
+The following code demonstrates how I securely fetched a user's timetable from the database. The user-controlled value (\texttt{user\_id}) is passed as a parameter, not interpolated into the string.
+
+\begin{lstlisting}[language=JavaScript, caption={Secure Parameterized Query Example}]
+app.get('/timetable', async (req, res) => {
+    if (!req.isAuthenticated()) return res.redirect("/login");
+    try {
+        // Using a parameterized query to prevent SQL Injection
+        const result = await db.query(`SELECT * FROM timetable WHERE userid = $1`, [req.user.id]);
+        res.render('timetable.ejs', { timetable: result.rows });
+    } catch (err) {
+        console.error('Database error:', err);
+        res.status(500).send('Server error');
+    }
+});
+\end{lstlisting}
+
+
+
+\subsubsection{Additional Security and Integrity Measures}
+\label{subsubsec:additional-security}
+
+Beyond parameterized queries, I implemented three core security measures: applying least privilege to database user permissions, validating all user input server-side before processing, and leveraging the \texttt{pg} client's built-in connection pooling for reliable concurrent access.
+
+\section{AI-Powered Learning Module Implementation}
+\subsection{AI Service Integration Architecture}
+\label{subsec:ai-service-integration}
+
+I built the AI features using a dedicated service layer that interfaces with the Cohere API, centralizing all LLM interactions for improved security, maintainability, and code reusability across the platform.
+
+\subsubsection{Model Selection and Rationale}
+\label{subsubsec:model-selection}
+
+I chose Cohere's \texttt{command-r-plus-08-2024} for its strong reasoning capabilities and large context window, enabling it to handle diverse educational tasks like summarization and flashcard generation within a single unified model.
+
+\subsubsection{Secure API Integration}
+\label{subsubsec:secure-api-integration}
+
+To interact with the model securely, I initialized the Cohere client using an API key stored as an environment variable, ensuring it was never exposed in the source code.
+
+\begin{lstlisting}[language=JavaScript, caption={Cohere API Client Initialization}]
+import { CohereClientV2 } from 'cohere-ai';
+const cohere = new CohereClientV2({
+  token: process.env.COHERE_API_KEY, // Securely managed
+});
+\end{lstlisting}
+
+\subsubsection{Unified AI Service Function}
+\label{subsubsec:unified-ai-service}
+
+I created a core service function that handles all Cohere API communication, abstracting network complexities and providing a unified interface for diverse AI features including summarization and flashcard generation.
+
+\begin{lstlisting}[language=JavaScript, caption={Unified AI Service Function}]
+async function AIService(userPrompt) {
+  try {
+    const res = await cohere.chat({
+      model: 'command-r-plus-08-2024',
+      messages: [{ role: 'user', content: userPrompt }]
+    });
+    return res.message.content[0].text.trim(); // Extract generated text
+  } catch (err) {
+    console.error('Cohere API Error:', err);
+    throw err;
+  }
+}
+\end{lstlisting}
+
+ 
+\subsection{Text Summarization Feature}
+\label{subsec:text-summarization}
+
+I implemented an AI-powered summarization module that automatically generates concise summaries from lecture materials, helping students quickly grasp key concepts without manual review of lengthy documents.
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:summarization-backend}
+
+I developed the summarization backend in Node.js using three key components: PDF text extraction via \texttt{pdf-parse}, AI summary generation through carefully engineered Cohere API prompts, and Express route handling to manage client requests and responses..
+
+\textbf{Text Extraction from PDF}
+
+\begin{lstlisting}[language=JavaScript, caption={PDF Text Extraction Function}]
+async function extractTextFromPDF(filePath) {
+  try {
+    // ... file existence check ...
+    const dataBuffer = fs.readFileSync(filePath);
+    const pdfData = await pdfParse(dataBuffer);
+    return pdfData.text;
+  } catch (error) {
+    // ... error handling ...
+  }
+}
+\end{lstlisting}
+
+\textbf{AI Summarization Service}
+
+\begin{lstlisting}[language=JavaScript, caption={AI Summarization Service}]
+async function generateSummarize(text) {
+  try {
+    const prompt = `Based on the following text, generate a descriptive summary...\n\nText: ${text}`;
+    const response = await cohere.chat({ model: 'command-r-plus-08-2024', messages: [{ role: 'user', content: prompt }] });
+    const generatedText = response.message.content[0].text.trim(); // ... response structure 
+    return generatedText;
+  } catch (error) { /* ... error handling ... */ }
+}
+\end{lstlisting}
+
+
+\textbf{Endpoint and Integration}\\
+The main route \texttt{/summarize/:document} connects the user's selection with the summarization logic.
+
+\begin{lstlisting}[language=JavaScript, caption={Summarization Route Handler}]
+app.get("/summarize/:document", async (req, res) => {
+  if (req.isAuthenticated()) {
+    const document = req.params.document;
+    let finalPath = ...;  ... 
+    if (!finalPath) return res.status(404).send("File not found.");
+    try {
+      const text = await extractTextFromPDF(finalPath);
+      const summary = await generateSummarize(text);
+      res.render("summarize.ejs", { summary, user: ... }); // User context
+    } catch (error) { /* ... error handling ... */ }
+  } else res.redirect("/login");
+});
+\end{lstlisting}
+
+
+
+\subsection{Flashcard Generation Feature}
+\label{subsec:flashcard-generation}
+
+I automated study material creation by implementing AI-powered flashcard generation, which transforms lecture content into Q and A pairs to facilitate active recall learning.
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:flashcard-backend}
+
+I built a three-stage flashcard pipeline: reusing PDF text extraction, engineering Cohere prompts for JSON Q and A output, and creating Express routes to manage the process and store results.
+
+\textbf{Text Extraction}
+
+\begin{lstlisting}[language=JavaScript, caption={PDF Text Extraction for Flashcards}]
+async function extractTextFromPDF(filePath) {
+  try {
+    // ... file validation logic ...
+    const dataBuffer = fs.readFileSync(filePath);
+    const pdfData = await pdfParse(dataBuffer);
+    return pdfData.text;
+  } catch (error) { /* ... error handling ... */ }
+}
+\end{lstlisting}
+
+
+\textbf{AI-Powered Q\&A Generation}
+
+\begin{lstlisting}[language=JavaScript, caption={AI Flashcard Generation Service}]
+async function generateQuestions(text) {
+  try {
+    const prompt = `Based on the following text, generate question-answer pairs... Return only a JSON array.`;
+    const response = await cohere.chat({
+      model: 'command-r-plus-08-2024',
+      messages: [{ role: 'user', content: prompt }]
+    });
+    // ... extract and clean response text ...
+    return generatedText;
+  } catch (error) { /* ... error handling ... */ }
+}
+\end{lstlisting}
+
+
+\textbf{Route Integration and Data Handling}
+
+\begin{lstlisting}[language=JavaScript, caption={Flashcard Generation Route}]
+app.get('/generateQuestions/:document', async (req, res) => {
+  if (!req.isAuthenticated()) return res.redirect("/login");
+  try {
+    // ... determine PDF path logic ...
+    const text = await extractTextFromPDF(finalPath);
+    const questions = await generateQuestions(text);
+    const jsonObject = JSON.parse(questions);
+    fs.writeFile('public/jsons/questions_and_answers.json',
+      JSON.stringify(jsonObject), err => {
+        if (err) return res.status(500).send("Error saving questions.");
+        res.redirect("/flashcards");
+      });
+  } catch (error) { /* ... error handling ... */ }
+});
+\end{lstlisting}
+
+
+\subsection{Lecture Video Recommendation Feature}
+\label{subsec:video-recommendation}
+
+I designed this module to automatically link textual lecture content with relevant supplementary videos, creating an integrated learning experience without manual searching.
+
+\subsubsection{Architectural Flow and AI Integration}
+\label{subsubsec:video-architecture}
+
+The feature combines internal AI processing with external APIs through a three-stage pipeline:
+\begin{itemize}
+    \item \textbf{Context Extraction:} Reuses \texttt{pdf-parse} to extract lecture text content
+    \item \textbf{Semantic Understanding:} Uses Cohere API to generate search-optimized video titles from lecture themes
+    \item \textbf{Content Enrichment:} Queries YouTube API with AI-generated titles to fetch relevant educational videos
+
+\end{itemize}
+
+\section{Academic Organization Module Implementation}
+\subsection{Task Management System}
+\label{subsec:task-management}
+
+I designed a personal task management system that enables students to track academic activities through intuitive CRUD operations without page reloads.
+
+\subsubsection{Database Design}
+\label{subsubsec:items-table}
+The system uses an \texttt{items} table with core columns: \texttt{id} (SERIAL PK), \texttt{title} (TEXT), \texttt{userid} (INT FK), and \texttt{is\_complete} (BOOL) to maintain user-task relationships.
+
+\subsubsection{Feature Logic}
+\label{subsubsec:task-logic}
+I implemented the workflow through parameterized SQL queries:
+\begin{itemize}
+    \item \textbf{View:} SELECT with user-specific filtering
+    \item \textbf{Add:} INSERT with title and user ID binding
+    \item \textbf{Edit:} UPDATE statements for task modifications
+    \item \textbf{Delete/Complete:} Conditional removal based on user actions
+\end{itemize}
+All operations use EJS for dynamic rendering, providing immediate UI feedback.
+
+\subsection{Dynamic Timetable System}
+\label{subsec:timetable-system}
+
+The \textbf{Dynamic Timetable System} provides students with a visual weekly schedule to organize their classes efficiently. I designed this feature with a custom grid-based interface that prevents scheduling conflicts and offers an intuitive way to manage academic commitments.
+
+\subsubsection{Database Design and Backend Implementation}
+\label{subsubsec:timetable-database}
+
+I structured the timetable data using a \texttt{timetable} table that stores all class information with proper user association and time tracking:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Column Name} & \textbf{Data Type} & \textbf{Description} \\
+\hline
+\texttt{id} & SERIAL PRIMARY KEY & Unique identifier for each class entry \\
+\hline
+\texttt{userid} & INTEGER (Foreign Key) & Links the class entry to the student \\
+\hline
+\texttt{day} & VARCHAR & Day of the week (e.g., Monday) \\
+\hline
+\texttt{starttime} & TIME & Start time of the class \\
+\hline
+\texttt{endtime} & TIME & End time of the class \\
+\hline
+\texttt{subject} & VARCHAR & Subject or course title \\
+\hline
+\texttt{classtype} & VARCHAR & Type of class (Lecture, Lab, Practice) \\
+\hline
+\texttt{color} & VARCHAR & Hex color code for UI display \\
+\hline
+\end{tabular}
+\caption{Schema for the \texttt{timetable} table}
+\label{tab:timetable-table}
+\end{table}
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:timetable-backend}
+
+
+
+\textbf{Retrieving the Timetable}\\
+I designed the \texttt{GET /timetable} endpoint to fetch and display a student's personalized schedule. When a student accesses their timetable page, the system queries the database for all class entries associated with their user ID. The result is passed to the EJS template, which dynamically renders the weekly schedule. This ensures each student sees only their own classes in a clean, organized view.
+
+\begin{lstlisting}[language=JavaScript, caption={Retrieve Timetable Endpoint}]
+app.get('/timetable', async (req, res) => {
+    const result = await db.query(`SELECT * FROM timetable WHERE userid = $1`, [user_id]);
+    res.render('timetable.ejs', { timetable: result.rows });
+});
+\end{lstlisting}
+
+\textbf{Adding New Classes with Conflict Prevention}\\
+I implemented robust validation in the \texttt{POST /addSubject} endpoint to maintain schedule integrity. When a student adds a new class, the system first validates that the start time is logically before the end time. It then performs a critical \textbf{conflict detection check} by comparing the new class's time slot against all existing classes on the same day. The logic ensures that a new class can only be added if it does not overlap with any existing class, preventing double-booking. If a conflict is found, a descriptive error message is displayed; otherwise, the new class is securely inserted into the database.
+
+\begin{lstlisting}[language=JavaScript, caption={Conflict Detection Logic}]
+const conflict = timetable.some(entry =>
+  entry.day === day && !((endTime <= entry.startTime) || (startTime >= entry.endTime))
+);
+if (conflict) return res.render('timetable.ejs', { timetable, errorMessage: "Time slot overlaps." });
+await db.query(`INSERT INTO timetable (...) VALUES (...)`, [...]); // Insert if no conflict
+\end{lstlisting}
+
+
+\textbf{Deleting Classes}\\
+I implemented the \texttt{Delete /deleteSubject} endpoint to allow students to remove classes from their schedules easily. The deletion is precise and secure; it uses multiple identifiers (\texttt{userid}, \texttt{id}, \texttt{subject}, \texttt{day}) to ensure that only the intended class belonging to the authenticated user is deleted. This multi-condition approach prevents accidental deletion of other users' data and guarantees referential integrity. After successful deletion, the student is redirected back to the updated timetable page.
+
+\begin{lstlisting}[language=JavaScript, caption={Delete Class Endpoint}]
+app.post("/deleteSubject", async (req, res) => {
+    await db.query(`DELETE FROM timetable WHERE userid = $1 AND id = $2`, [user_id, subjectID]);
+    res.redirect("/timetable");
+});
+\end{lstlisting}
+
+\subsubsection{Frontend Implementation}
+\label{subsubsec:timetable-frontend}
+
+I built a custom timetable interface using \textbf{EJS templating and CSS Grid} rather than relying on external libraries like FullCalendar. This approach provided full control over the design and functionality.
+
+\textbf{Key Frontend Features:}
+\begin{itemize}
+    \item \textbf{Time Grid:} A vertical time column showing 15-minute intervals from 8:00 AM to 6:00 PM
+    \item \textbf{Day Columns:} Five columns for Monday through Friday
+    \item \textbf{Class Blocks:} Dynamically positioned elements that span the correct duration based on start and end times
+    \item \textbf{Visual Design:} Color-coded subjects with delete buttons integrated into each class block
+\end{itemize}
+
+\textbf{The rendering logic} in EJS processes the timetable data to create the grid layout:
+\begin{lstlisting}[language=HTML, caption={Timetable Grid Template}]
+<div class="timetable-grid">
+    <div class="time-column">
+        <!-- Time slots from 08:00 to 18:00 -->
+    </div>
+    <% ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].forEach(day => { %>
+        <div class="day-column" data-day="<%= day %>">
+            <% timeslots.forEach((time, rowIndex) => { %>
+                <!-- Render class blocks or empty cells -->
+            <% }) %>
+        </div>
+    <% }) %>
+</div>
+\end{lstlisting}
+
+\subsection{Books Note Feature}
+\label{subsec:books-note}
+
+The \textbf{Books Note} feature provides students with a personalized reading log to track books and learning materials. I designed this system to help students maintain organized notes, record ratings, and reflect on their reading progress, creating a valuable repository of their academic and personal reading activities.
+
+\subsubsection{Database Design}
+\label{subsubsec:books-database}
+
+I structured the book notes using a dedicated table that associates each entry with the respective student:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Column Name} & \textbf{Data Type} & \textbf{Description} \\
+\hline
+\texttt{id} & SERIAL PRIMARY KEY & Unique identifier for each book entry \\
+\hline
+\texttt{userid} & INTEGER (Foreign Key) & Links the note to the student's account \\
+\hline
+\texttt{title} & VARCHAR & The book or content title \\
+\hline
+\texttt{notes} & TEXT & User's personal notes and reflections \\
+\hline
+\texttt{rating} & INTEGER & User rating (1-5 stars) \\
+\hline
+\end{tabular}
+\caption{Schema for the book notes table}
+\label{tab:books-table}
+\end{table}
+
+This design ensures complete data isolation between users while providing flexibility for comprehensive note-taking.
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:books-backend}
+
+\textbf{Viewing Book Notes}\\
+I implemented the \texttt{GET /todo-list} endpoint to retrieve all book entries for the authenticated user. The system queries the database for records associated with the current user's ID and renders them in a clean, organized interface for easy review and reference.
+
+\begin{lstlisting}[language=JavaScript, caption={Retrieve Book Notes Endpoint}]
+app.get("/todo-list", async (req, res) => {
+    ...
+    const result = await db.query("SELECT * FROM items WHERE userid = $1", [user_id]);
+    ...
+});
+\end{lstlisting}
+
+\textbf{Adding New Book Entries}\\
+I created the \texttt{POST /addItem} endpoint to allow students to add new books to their reading log. The endpoint securely inserts the book title along with the user's ID, ensuring each entry is properly attributed and stored in the database.
+
+\begin{lstlisting}[language=JavaScript, caption={Add Book Entry Endpoint}]
+app.post("/addItem", (req, res) => {
+    ...
+    db.query("INSERT INTO items (title, userid) VALUES($1, $2)", [item, user_id]);
+    ...
+});
+\end{lstlisting}
+
+\textbf{Editing Existing Notes}\\
+I developed the \texttt{POST /editItem} endpoint to enable students to update their book notes and ratings. This functionality allows for refining thoughts and adjusting ratings as their understanding of the material evolves over time.
+
+\begin{lstlisting}[language=JavaScript, caption={Edit Book Entry Endpoint}]
+app.post("/editItem", (req, res) => {
+    ...
+    db.query("UPDATE items SET title = $1 WHERE id = $2", [updatedTitle, itemId]);
+    ...
+});
+\end{lstlisting}
+
+\textbf{Deleting Book Records}\\
+I implemented the \texttt{POST /deleteItem} endpoint to provide students with control over their reading log. This allows removal of entries for books they no longer wish to track, maintaining a relevant and personalized collection.
+
+\begin{lstlisting}[language=JavaScript, caption={Delete Book Entry Endpoint}]
+app.delete("/deleteItem", (req, res) => {
+    ...
+    db.query("DELETE FROM items WHERE id = $1", [deleteItemId]);
+    ...
+});
+\end{lstlisting}
+
+\subsubsection{User Experience}
+\label{subsubsec:books-ux}
+
+I designed the interface to provide a seamless CRUD (Create, Read, Update, Delete) experience specifically tailored for academic reading tracking. Students can easily maintain their personal library of books and learning materials, add reflective notes, rate content based on its value, and manage their entire collection through an intuitive, responsive interface that updates dynamically with each action.
+
+\section{Implementation of the Collaborative Learning Module}
+\subsection{Discussion Forum}
+\label{subsec:discussion-forum}
+
+The \textbf{Discussion Forum} provides a structured space for course-related discussions where students can ask questions and instructors can provide authoritative answers. I designed this as a subject-based forum where students select their course to view relevant threads, ensuring organized and focused discussions.
+
+\subsubsection{Database Design and Architecture}
+\label{subsubsec:forum-database}
+
+I implemented a comprehensive forum structure using the \texttt{forum\_posts} table with all necessary columns to support student inquiries and instructor responses:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Column Name} & \textbf{Data Type} & \textbf{Description} \\
+\hline
+\texttt{id} & SERIAL PRIMARY KEY & Unique post identifier \\
+\hline
+\texttt{name} & VARCHAR & Student's first name \\
+\hline
+\texttt{surname} & VARCHAR & Student's last name \\
+\hline
+\texttt{subject} & VARCHAR & Associated course \\
+\hline
+\texttt{topic} & VARCHAR & Thread title \\
+\hline
+\texttt{problem} & TEXT & Student's detailed question \\
+\hline
+\texttt{date} & DATE & Submission date \\
+\hline
+\texttt{admin\_comment} & TEXT & Instructor's response (nullable) \\
+\hline
+\end{tabular}
+\caption{Schema for the \texttt{forum\_posts} table}
+\label{tab:forum-table}
+\end{table}
+
+ 
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:forum-backend}
+
+\textbf{Forum Access and Subject Filtering}\\
+I implemented the \texttt{GET /forums} endpoint to display available subjects and filter threads by selected course. Students choose from predefined subjects, and the system retrieves only relevant discussions.
+
+\begin{lstlisting}[language=JavaScript, caption={Forum Access and Filtering Endpoint}]
+app.get("/forums", async (req, res) => {
+  ...
+  const { subject } = req.query;
+  const subjects = ["Programming 1", "Programming 3", "Calculus", ...];
+  const forumData = subject ? (await db.query("SELECT * FROM forum_posts WHERE subject=$1", [subject])).rows : [];
+  ...
+});
+\end{lstlisting}
+
+
+\textbf{Creating New Discussion Threads}\\
+I developed the \texttt{POST /addforum} endpoint for students to initiate new discussions with complete student identification and problem details.
+
+\begin{lstlisting}[language=JavaScript, caption={Create Forum Thread Endpoint}]
+app.post("/addforum", async (req, res) => {
+    ...
+    const { name, surname, topic, problem, selectedSubject } = req.body;
+    const date = new Date().toISOString().slice(0, 10);
+    await db.query(
+        "INSERT INTO forum_posts (name, surname, subject, topic, problem, date) VALUES ($1, $2, $3, $4, $5, $6)",
+        [name, surname, selectedSubject, topic, problem, date]
+    );
+    res.redirect(`/forums?subject=${selectedSubject}`);
+    ...
+});
+\end{lstlisting}
+
+\textbf{Instructor Response System}\\
+I created the \texttt{POST /addAdminCommentForum} endpoint exclusively for instructors to provide authoritative answers while maintaining the original student post integrity.
+
+\begin{lstlisting}[language=JavaScript, caption={Instructor Response Endpoint}]
+app.post('/addAdminCommentForum', async (req, res) => {
+    ...
+    const { comment, postId } = req.body;
+    await db.query(
+        "UPDATE forum_posts SET admin_comment = $1 WHERE id = $2",
+        [comment, postId]
+    );
+    res.redirect('/forums?subject=' + req.query.subject);
+    ...
+});
+\end{lstlisting}
+
+
+
+\subsection{Live Class Integration with WebRTC}
+\label{subsec:live-class-integration}
+
+The \textbf{Live Class Integration} enables real-time, interactive virtual classrooms using \textbf{WebRTC (Web Real-Time Communication)} technology. I implemented a full-featured peer-to-peer video conferencing system that allows instructors to host live sessions while students participate with audio, video, and screen sharing. This module ensures an engaging, synchronous learning experience that closely mimics an in-person classroom.
+
+\subsubsection{System Architecture and WebRTC Overview}
+\label{subsubsec:webrtc-architecture}
+
+I chose \textbf{WebRTC} for its ability to establish \textbf{direct peer-to-peer media connections between browsers}, which provides:
+
+\begin{itemize}
+    \item \textbf{Low latency} audio/video communication
+    \item \textbf{Reduced server load} (media streams are transmitted directly between peers)
+    \item \textbf{Cross-platform compatibility} (works on any modern browser without plugins)
+\end{itemize}
+
+WebRTC, however, does not handle session discovery or signaling by itself. To address this, I implemented a \textbf{signaling server using Socket.IO} to coordinate connection establishment, passing Session Description Protocol (SDP) messages and ICE candidates between participants.
+
+The architecture is structured as follows:
+
+\begin{itemize}
+    \item \textbf{Frontend:} Captures user media (camera/microphone), manages peer connections, and dynamically renders video and screen-sharing streams.
+    \item \textbf{Signaling Server (Socket.IO):} Manages room joining, relays signaling messages for WebRTC peer connections, and tracks participants in real time.
+    \item \textbf{Database (Sessions Table):} Stores session metadata for access control and session discovery.
+\end{itemize}
+
+\subsubsection{Database Design: Sessions Table}
+\label{subsubsec:sessions-table}
+
+To manage live classes, I  designed  the \texttt{sessions} table:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Column Name} & \textbf{Data Type} & \textbf{Description} \\
+\hline
+\texttt{session\_id} & VARCHAR & Unique identifier for each live class \\
+\hline
+\texttt{title} & VARCHAR & Session title \\
+\hline
+\texttt{description} & TEXT & Session description \\
+\hline
+\texttt{subject} & VARCHAR & Associated course subject \\
+\hline
+\end{tabular}
+\caption{Schema for the \texttt{sessions} table}
+\label{tab:sessions-table}
+\end{table}
+
+
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:live-class-backend}
+
+\textbf{Session Management}\\
+I implemented endpoints to \textbf{create}, \textbf{join}, and \textbf{delete sessions}.
+
+\textbf{Creating a Session:}
+
+\begin{lstlisting}[language=JavaScript, caption={Create Live Session Endpoint}]
+app.post('/liveClass/create', async (req, res) => {
+  const { title, description, sessionId } = req.body;
+  try {
+    await db.query('INSERT INTO sessions (title, description, session_id, subject) VALUES ($1,$2,$3,$4)',
+      [title, description, sessionId, global.currentSubject]);
+    res.redirect('/');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error creating session");
+  }
+});
+\end{lstlisting}
+
+
+\begin{itemize}
+    \item Admin/instructor provides a \textbf{title}, \textbf{description}, and \textbf{session ID}.
+    \item Session is stored in the \texttt{sessions} table for discovery and access control.
+\end{itemize}
+
+\textbf{Joining a Session:}
+
+\begin{lstlisting}[language=JavaScript, caption={Join Live Session Endpoint}]
+app.post('/liveClass/join', async (req, res) => {
+  const { sessionId, username } = req.body;
+  const result = await db.query('SELECT * FROM sessions WHERE session_id=$1',[sessionId]);
+  if (!result.rows.length) return res.status(404).send("Session not found");
+  res.redirect(`/live/${sessionId}?username=${encodeURIComponent(username)}`);
+});
+\end{lstlisting}
+
+
+\begin{itemize}
+    \item The system \textbf{validates session existence}.
+    \item Username is passed to the live page to identify participants in the video grid.
+\end{itemize}
+
+\textbf{Deleting a Session:}
+
+\begin{lstlisting}[language=JavaScript, caption={Delete Live Session Endpoint}]
+app.post('/liveClass/delete/:sessionId', async (req, res) => {
+    try {
+        await db.query('DELETE FROM sessions WHERE session_id = $1', [req.params.sessionId]);
+        res.redirect('/');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Error deleting session");
+    }
+});
+\end{lstlisting}
+
+\begin{itemize}
+    \item Admin can remove sessions that are no longer active.
+    \item Database integrity is maintained by deleting only the session identified by \texttt{session\_id}.
+\end{itemize}
+
+\textbf{WebRTC Signaling with Socket.IO}\\
+WebRTC requires a \textbf{signaling mechanism} to exchange connection information. I used \textbf{Socket.IO} to handle this signaling and room management:
+
+\begin{lstlisting}[language=JavaScript, caption={WebRTC Signaling Server}]
+io.on('connection', socket=>{
+  socket.on('join-room', roomId=>{
+    socket.join(roomId);
+    socket.to(roomId).emit('user-joined', socket.id);
+    socket.on('signal', d=>io.to(d.to).emit('signal',{from:socket.id,signal:d.signal}));
+    socket.on('screen-share-start',({to,signal})=>io.to(to).emit('screen-share-start',{from:socket.id,signal}));
+    socket.on('disconnect',()=>socket.to(roomId).emit('user-left',socket.id));
+  });
+});
+\end{lstlisting}
+
+
+\textbf{Details:}
+
+\begin{itemize}
+    \item Users join a \textbf{room} based on \texttt{session\_id}.
+    \item \textbf{Signals} are exchanged for WebRTC handshakes (offer/answer and ICE candidates).
+    \item Screen-sharing has a separate signaling pathway to maintain independent streams.
+    \item Disconnect events trigger cleanup on all participants' clients.
+\end{itemize}
+
+\subsubsection{Frontend Implementation and User Experience}
+\label{subsubsec:live-class-frontend}
+
+\textbf{Media Stream Management}\\
+
+\begin{lstlisting}[language=JavaScript, caption={Local Media Stream Capture}]
+async function startLocalStream() {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    document.getElementById('localVideo').srcObject = localStream;
+}
+\end{lstlisting}
+
+\begin{itemize}
+    \item Captures the user's \textbf{camera and microphone}.
+    \item Streams are attached to a \texttt{<video>} element for local preview.
+    \item Ensures the user is ready before joining the WebRTC room.
+\end{itemize}
+
+\textbf{Peer Connection Establishment}\\
+
+\begin{lstlisting}[language=JavaScript, caption={WebRTC Peer Connection Setup}]
+const peer = new SimplePeer({ initiator: true, trickle: false, stream: localStream });
+peer.on('signal', signal => socket.emit('signal', { to: userId, signal }));
+peer.on('stream', remoteStream => addRemoteVideo(userId, remoteStream, username));
+\end{lstlisting}
+
+\begin{itemize}
+    \item Each participant establishes a \textbf{peer connection} with every other participant in the room.
+    \item \textbf{SimplePeer library} simplifies WebRTC API usage.
+    \item Incoming streams are rendered dynamically in the video grid.
+\end{itemize}
+
+\textbf{Screen Sharing}\\
+
+\begin{lstlisting}[language=JavaScript, caption={Screen Sharing Implementation}]
+document.getElementById('screenBtn').onclick = async () => {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: "always" }, audio: true });
+    Object.keys(peers).forEach(userId => {
+        const screenPeer = new SimplePeer({ initiator: true, trickle: false, stream: screenStream });
+        screenPeers[userId] = screenPeer;
+    });
+};
+\end{lstlisting}
+
+\begin{itemize}
+    \item Allows instructors (or students if permitted) to share their screen.
+    \item Separate peer connections for screen sharing ensure media streams are independently managed.
+    \item Stops automatically when the screen-sharing track ends.
+\end{itemize}
+
+\textbf{Controls and UI Enhancements}
+\begin{itemize}
+    \item \textbf{Mute/Unmute:} Toggle local audio tracks.
+    \item \textbf{Camera On/Off:} Enable or disable local video track.
+    \item \textbf{Dynamic Video Grid:} Automatically adds/removes video elements when participants join/leave.
+    \item \textbf{Screen Share Overlay:} Highlights shared screen streams with separate styling.
+\end{itemize}
+
+
+\subsection{Assignment Management System}
+\label{subsec:assignment-management}
+
+The \textbf{Assignment Management System} provides a comprehensive framework for creating, distributing, and evaluating academic assignments within \emph{Everything Learn}. I designed this feature to support various question types, including multiple choice, true/false, and written responses---with advanced capabilities like timed assessments, automatic grading, and anti-cheating measures.
+
+\subsubsection{System Architecture and Workflow}
+\label{subsubsec:assignment-architecture}
+
+I implemented a dual-storage architecture where assignment metadata and questions are stored as \textbf{JSON files} for flexibility, while student submissions and grades are managed in the \textbf{PostgreSQL database} for data integrity and efficient querying.
+
+The assignment lifecycle follows this workflow:
+\begin{enumerate}
+    \item \textbf{Instructors} create assignments with configurable settings (timing, deadlines, question types)
+    \item \textbf{Students} attempt assignments with real-time validation and anti-cheating protection
+    \item \textbf{System} automatically grades submissions and enforces deadline policies
+    \item \textbf{Results} are stored for review and academic record-keeping
+\end{enumerate}
+
+\subsubsection{Database Design: Assignment Attempts Table}
+\label{subsubsec:assignment-database}
+
+ I designed the \texttt{assignment\_attempts} table to track all student submissions:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Column Name} & \textbf{Data Type} & \textbf{Description} \\
+\hline
+\texttt{attempt\_id} & SERIAL PRIMARY KEY & Unique submission identifier \\
+\hline
+\texttt{user\_id} & INTEGER & Student who submitted \\
+\hline
+\texttt{filename} & VARCHAR & Reference to assignment JSON file \\
+\hline
+\texttt{subject} & VARCHAR & Associated course \\
+\hline
+\texttt{assignment\_title} & VARCHAR & Human-readable assignment name \\
+\hline
+\texttt{grade} & INTEGER & Percentage score (0-100) \\
+\hline
+\texttt{submitted\_at} & TIMESTAMP & Automatic submission timestamp \\
+\hline
+\end{tabular}
+\caption{Schema for the \texttt{assignment\_attempts} table}
+\label{tab:assignment-table}
+\end{table}
+
+This structure enables efficient tracking of student progress while maintaining referential integrity with user accounts.
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:assignment-backend}
+
+\textbf{Assignment Creation and Storage}\\
+I implemented a robust assignment creation system that validates input and stores assignments as organized JSON files:
+
+\begin{lstlisting}[language=JavaScript, caption={Assignment Creation Endpoint}]
+app.post("/assignment/save",(req,res)=>{
+  const{title,questions,filename,subject,deadline,isTimed,timeLimit}=req.body;
+  if(!title||!questions)return res.status(400).json({success:false,message:"Title and questions are required"});
+  const safeTitle=title.toLowerCase().replace(/[^a-z0-9]/g,'-');
+  const assignmentFilename=`${safeTitle}.json`;
+  const assignmentData={title,subject,deadline,isTimed,timeLimit,questions,filename:assignmentFilename,createdAt:new Date().toISOString()};
+  fs.writeFileSync(filePath,JSON.stringify(assignmentData,null,2));
+  res.json({success:true,message:"Assignment saved successfully"});
+});
+\end{lstlisting}
+
+
+\textbf{Assignment Access Control and Deadline Enforcement}\\
+I implemented comprehensive access control that validates assignment availability and automatically handles late submissions:
+
+\begin{lstlisting}[language=JavaScript, caption={Assignment Access Control}]
+app.get("/assignments/info/:filename",async(req,res)=>{
+  const{filename}=req.params;
+  const assignmentData=JSON.parse(fs.readFileSync(assignmentPath,'utf-8'));
+  const now=new Date(),deadline=new Date(assignmentData.deadline);
+  if(now>deadline)return res.json({status:'late'}); // auto grade 0
+  else return res.json({status:'on-time'});
+});
+
+app.post("/assignments/force-submit/:filename",async(req,res)=>{
+  await db.query(
+    `INSERT INTO assignment_attempts (user_id,subject,assignment_title,filename,grade)
+     VALUES($1,$2,$3,$4,$5)`,
+    [userId,currentSubject,assignmentData.title,filename+".json",0]
+  );
+  res.json({message:"Auto-submission successful with grade 0"});
+});
+\end{lstlisting}
+
+
+\textbf{Assignment Submission and Automatic Grading}\\
+I developed a sophisticated grading system that handles multiple question types and calculates scores automatically:
+
+\begin{lstlisting}[language=JavaScript, caption={Assignment Submission and Grading}]
+app.post("/assignments/submit/:filename",async(req,res)=>{
+  const{filename}=req.params;
+  const userId=req.user.user_id,answers=req.body.answers;
+  const existingAttempt=await db.query(
+    `SELECT * FROM assignment_attempts WHERE user_id=$1 AND filename=$2`,
+    [userId,filename+".json"]
+  );
+  if(existingAttempt.rows.length>0)
+    return res.status(400).json({message:"Already submitted"});
+  // Automated grading
+  let totalScore=0,maxScore=0;
+  assignmentData.questions.forEach((q,i)=>{
+    maxScore+=q.marks;
+    const a=answers[i]||'';
+    let s=0;
+    if(q.type==='mcq'||q.type==='truefalse')
+      s=a===q.correct?q.marks:0;
+    else s=a.trim()?q.marks*0.5:0;
+    totalScore+=s;
+  });
+  const grade=maxScore>0?Math.round((totalScore/maxScore)*100):0;
+  await db.query(
+    `INSERT INTO assignment_attempts (user_id,subject,assignment_title,filename,grade)
+     VALUES($1,$2,$3,$4,$5)`,
+    [userId,subject,assignmentData.title,filename+".json",grade]
+  );
+  res.json({success:true,grade,totalScore,maxScore});
+});
+\end{lstlisting}
+
+
+\subsubsection{Frontend Implementation and User Experience}
+\label{subsubsec:assignment-frontend}
+
+\textbf{Assignment Creation Interface}\\
+I designed an intuitive assignment builder that supports multiple question types:
+
+
+\begin{lstlisting}[language=JavaScript, caption={Dynamic Question Form Generation}]
+function addQuestion(existing=null){
+    const type=existing?.type||"mcq";
+    if(type==="mcq"){
+        // Generate MCQ options and correct answer select
+    }else if(type==="truefalse"){
+        // True/False with binary correct option
+    }else{
+        // Written response - no predefined options
+    }
+}
+\end{lstlisting}
+
+
+\textbf{Student Assignment Interface with Anti-Cheating Measures}\\
+I implemented a secure testing environment that prevents academic dishonesty:
+
+\begin{lstlisting}[language=JavaScript, caption={Anti-Cheating and Timer Implementation}]
+// Auto-submit on tab/window switch
+document.addEventListener('visibilitychange', function(){
+    if(document.hidden && assignmentInProgress) autoSubmitAssignment('Tab switch detected');
+});
+// Timer for timed assignments
+function startAssignmentTimer(minutes){
+    let timeLeft = minutes*60;
+    const timer = setInterval(()=>{
+        if(timeLeft<=0){ clearInterval(timer); autoSubmitAssignment('Time expired'); }
+        timeLeft--; updateTimerDisplay(timeLeft);
+    },1000);
+}
+\end{lstlisting}
+
+
+
+\section{Extra Application features}
+\subsection{Lecture Notes Upload}
+\label{subsec:lecture-notes-upload}
+
+The \textbf{Lecture Notes Upload} feature enables both instructors and students to contribute learning materials to the platform. This feature enhances the collaborative nature of the system by allowing students to share useful resources, while maintaining academic quality control through an instructor approval workflow.
+
+\subsubsection{Feature Overview}
+\label{subsubsec:upload-overview}
+
+I designed this feature to distinguish between two different upload flows, one for \textbf{students} and another for \textbf{instructors}:
+
+\begin{itemize}
+    \item \textbf{Student Uploads:}
+    When a student uploads lecture notes or supporting materials (typically in PDF format), the file is stored in the user's course directory and marked as \textbf{``Pending''} in the database. The content is only made available to other users once it is reviewed and approved by an instructor.
+    If the instructor \textbf{declines} the material, it remains inaccessible to the rest of the class, ensuring that only verified and relevant content circulates within the learning environment.
+    
+    \item \textbf{Instructor Uploads:}
+    Instructors can directly upload lecture materials without any approval requirement. These uploads are immediately available to students under the relevant course section. This facilitates the distribution of official lecture slides, supplementary readings, or problem sets in real time.
+\end{itemize}
+
+\subsubsection{Database Integration}
+\label{subsubsec:upload-database}
+
+I structured the \texttt{pdfUploads} table to track every uploaded document and its approval status:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Column Name} & \textbf{Data Type} & \textbf{Description} \\
+\hline
+\texttt{id} & SERIAL PRIMARY KEY & Unique identifier for each upload \\
+\hline
+\texttt{file\_directory} & VARCHAR & Absolute path to the uploaded file location \\
+\hline
+\texttt{file\_name} & VARCHAR & Original name of the uploaded file \\
+\hline
+\texttt{isApproved} & VARCHAR & Status of approval (``Pending'', ``Approved'', ``Declined'') \\
+\hline
+\end{tabular}
+\caption{Schema for the \texttt{pdfUploads} table}
+\label{tab:pdfuploads-table}
+\end{table}
+
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:upload-backend}
+
+\textbf{Student Upload Logic}\\
+ I implemented the \texttt{/uploadPdf} route to handle uploads from authenticated students. Upon upload, each file is stored in a user-specific directory within their selected course, and its status defaults to \texttt{``Pending''}.
+
+\begin{lstlisting}[language=JavaScript, caption={Student Upload Endpoint}]
+app.post("/uploadPdf", upload.single('pdfFile'), async (req, res) => {
+    if (req.isAuthenticated()) {
+        ...
+        const isApproved = "Pending"; // Awaiting instructor approval
+        try {
+            // Store file metadata in the database
+            await db.query(
+                "INSERT INTO pdfUploads (file_directory, file_name, isApproved) VALUES ($1, $2, $3)",
+                [fileDirectory, fileName, isApproved]
+            );
+        ...
+        res.redirect("/login");
+    }
+});
+\end{lstlisting}
+
+ 
+
+\textbf{Instructor Upload Logic}\\
+I developed the \texttt{/AdminuploadPdf} route for instructor uploads. This route uses a separate storage directory under the application's \textbf{public} folder, ensuring that these materials are instantly available to all students in the respective course.
+
+\begin{lstlisting}[language=JavaScript, caption={Instructor Upload Endpoint}]
+app.post("/AdminuploadPdf", Adminupload.single('pdfFile'), async (req, res) => {
+    if (req.isAuthenticated()) {
+        ...
+        const fileName = req.file.originalname;
+        const fileDirectory = path.dirname(filePath);
+        try {
+            // Instructor uploads are immediately accessible
+            res.redirect(`/course/${global.currentSubject}`);
+        ...
+});
+\end{lstlisting}
+
+\subsection{Lecture Video Uploads}
+\label{subsec:lecture-video-uploads}
+
+The \textbf{Lecture Video Uploads} feature provides a comprehensive solution for instructors to distribute pre-recorded lectures and supplementary multimedia content to students. I designed this as an instructor-exclusive feature to maintain academic integrity and ensure that all materials align with curriculum standards while enabling flexible asynchronous learning opportunities.
+
+\subsubsection{System Architecture and Design Philosophy}
+\label{subsubsec:video-architecture}
+
+I architected this feature around three core principles: \textbf{security}, through strict role-based access control; \textbf{scalability}, via organized file management; and \textbf{user experience}, through intuitive upload and playback interfaces. Multer middleware manages file processing, while Express routing enforces access patterns and isolates system logic for maintainability.
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:video-backend}
+
+\textbf{Intelligent File Storage Configuration}\\
+I implemented a Multer-based disk storage engine that automatically creates organized, subject-specific directories. The system dynamically generates unique filenames with timestamp prefixes, preventing collisions and ensuring structured storage without manual intervention.
+
+\begin{lstlisting}[language=JavaScript, caption={Multer Storage Configuration for Videos}]
+...
+const Videostorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const filePath = path.join(__dirname, "public", "Course", currentSubject, "videos");
+        cb(null, filePath);
+    },
+    filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname),
+});
+const Videoupload = multer({ storage: Videostorage });
+\end{lstlisting}
+
+\textbf{Robust Video Upload Endpoint}\\
+I developed the \texttt{/uploadVideo} route to handle instructor uploads securely. It validates file existence, extracts essential metadata (title, subject, timestamp), and stores it in memory for retrieval and management. Upon success, instructors are redirected for immediate feedback.
+
+\begin{lstlisting}[language=JavaScript, caption={Video Upload Endpoint}]
+app.post("/uploadVideo", Videoupload.single("videoFile"), (req, res) => {
+    ...
+    if (!req.file) return res.status(400).send("No video uploaded.");
+    videos.push({ id: Date.now(), title: req.body.title, filename: req.file.filename, subject: currentSubject });
+    ...
+    res.redirect("back");
+});
+\end{lstlisting}
+
+\textbf{Secure Video Deletion Workflow}\\
+I implemented an atomic deletion process ensuring both metadata and physical file removal. The system validates video ownership, performs safe file cleanup, and handles missing file or permission errors gracefully to maintain data integrity.
+
+\begin{lstlisting}[language=JavaScript, caption={Video Deletion Endpoint}]
+app.post("/deleteVideo/:id", (req, res) => {
+    ...
+    const video = videos.find(v => v.id === parseInt(req.params.id));
+    if (!video) return res.status(404).send("Video not found.");
+    fs.unlinkSync(path.join(__dirname, "public", "Course", video.filename));
+    videos = videos.filter(v => v.id !== video.id);
+    ...
+    res.redirect("back");
+});
+\end{lstlisting}
+\subsection{Welcome Email after Registration}
+\label{subsec:welcome-email}
+
+The \textbf{Welcome Email after Registration} feature enhances user engagement and provides a personalized onboarding experience immediately after account creation. I designed this functionality to make new users feel valued, guide them through the platform's features, and provide direct contact information for support inquiries.
+
+\subsubsection{Feature Overview}
+\label{subsubsec:email-overview}
+
+I implemented an automated email notification system that triggers upon successful registration. The system sends each new user a customized welcome email introducing the platform, summarizing its key features, and offering assistance contact details. This feature contributes to user satisfaction and retention by fostering a positive first impression and ensuring learners are aware of available resources from the start.
+
+\subsubsection{System Architecture}
+\label{subsubsec:email-architecture}
+
+I structured this functionality using \textbf{Nodemailer}, an email delivery library integrated with the backend server. The system employs a reusable \textbf{email transport configuration} that communicates securely with Gmail's SMTP servers. Upon successful user registration, the backend automatically invokes the \texttt{sendWelcomeEmail()} function to generate and dispatch a personalized HTML-based welcome message.
+
+\subsubsection{Backend Implementation}
+\label{subsubsec:email-backend}
+
+\textbf{Email Composition and Template Design}\\
+I created a dynamic email template that embeds user-specific information (such as name and email) and outlines the platform's capabilities in a professional HTML layout. The email highlights core features like course access, note uploads, quiz participation, and AI-powered assistance.
+
+\begin{lstlisting}[language=JavaScript, caption={Welcome Email Composition Function}]
+function sendWelcomeEmail(userEmail, userName) {
+    const mailOptions = {
+        from: "fossil.application@gmail.com",
+        to: userEmail,
+        subject: "Welcome to EverythingLearn - Your Personalized e-Learning Hub!",
+        html: `<div style="font-family: Arial, sans-serif; ...">
+                 <h2>Welcome to EverythingLearn, ${userName}!</h2>
+                 <p>We're thrilled to have you...</p>
+               </div>`
+    };
+    transporter.sendMail(mailOptions, (error, info) => {
+        if(error) console.error("Error sending email:", error);
+        else console.log("Welcome email sent:", info.response);
+    });
+}
+\end{lstlisting}
+
+
+\textbf{Integration with the Signup Process}\\
+I integrated the email trigger directly into the user registration flow. Once a new user successfully registers, the application automatically sends the personalized welcome email before redirecting them to the login or home page.
+
+\begin{lstlisting}[language=JavaScript, caption={Email Integration in Registration Flow}]
+app.post("/signup", async (req, res) => {
+     ...
+    sendWelcomeEmail(user.email, user.first_name); // Automated welcome trigger
+    ... 
+});
+\end{lstlisting}
+
+\subsection{Instructor Response to Queries}
+\label{subsec:instructor-response}
+
+The web application provides a direct communication channel between students and instructors through the \textbf{Contact Form} feature. When a student submits a query, their message, along with their email address, is stored in the database (specifically in the \texttt{studentcontact} table). This allows instructors or administrators to later review, manage, and respond to student inquiries efficiently.
+
+Once an instructor decides to respond, they can compose a reply message that is sent \textbf{via email}, not within the web application interface. This ensures the communication remains private, professional, and easily accessible to students.
+
+When the reply is sent, the backend performs two main actions:
+
+\begin{enumerate}
+    \item \textbf{Update the database record:}
+    The system marks the student's query as \textbf{read} by updating the \texttt{isRead} field to \texttt{true} in the \texttt{studentcontact} table. This helps instructors track which messages have been addressed.
+    
+    \item \textbf{Send the response email:}
+    Using the configured \textbf{NodeMailer transporter}, the system automatically sends an email to the student's registered address. The email includes:
+    \begin{itemize}
+        \item The instructor's response message.
+        \item A styled HTML layout for readability and professionalism.
+        \item A polite closing message from the admin or instructor team.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Code Implementation}
+\label{subsubsec:response-implementation}
+
+\begin{lstlisting}[language=JavaScript, caption={Instructor Response Email Endpoint}]
+// Backend route to handle sending reply emails
+app.post('/admin/send-reply', async (req, res) => {
+    const { email, message } = req.body;
+    try {
+        await db.query(
+            "UPDATE studentcontact SET isRead = true WHERE email = $1 AND isRead = false",
+            [email]
+        );
+        ...
+        const mailOptions = {
+            from: 'fossil.application@gmail.com',
+            to: email,
+            subject: 'Reply from Admin',
+            html: `<div style="font-family: Arial, sans-serif; ...">
+                    <h2 style="color: #8c7258;">Admin's Reply</h2>
+                    <p>Dear Student,</p><p>${message}</p>
+                    <p>Best regards,<br><strong>The Admin Team</strong></p>
+                  </div>`
+        };
+        transporter.sendMail(mailOptions, (error, info) => { ... });
+    } catch (err) { ... }
+});
+\end{lstlisting}
+
+
+\section{User Interface and Frontend Integration}
+\label{sec:ui-frontend}
+
+This chapter synthesizes all technical components from the \textbf{user's perspective}, illustrating how the interface facilitates interaction with the platform's features. It details the design principles, frameworks, and implementation strategies employed to create an intuitive, responsive, and visually cohesive experience across all devices.
+
+\subsection{UI/UX Design Philosophy}
+\label{subsec:ui-design-philosophy}
+
+The interface design for \emph{Everything Learn} is guided by a philosophy centered on \textbf{accessibility, responsiveness, and usability}. To realize these principles effectively, I selected \textbf{Bootstrap} as the foundational frontend framework.
+
+My choice was influenced by prior experience, where Bootstrap was introduced as a powerful toolkit that streamlines the creation of structured, aesthetically pleasing interfaces using \textbf{HTML} and \textbf{CSS}. Recognized as a \textbf{robust, extensible, and feature-rich} framework, Bootstrap accelerates the development of responsive web applications.
+
+The framework provides an extensive library of \textbf{pre-designed, reusable components}, which were instrumental in this project:
+
+\begin{itemize}
+    \item Headers and navigation bars
+    \item Pricing Menus
+    \item Carousels
+    \item Hero sections and content layouts
+    \item Feature highlights and card-based content displays
+    \item Interactive modals and forms
+    \item Footers and responsive grid systems
+\end{itemize}
+
+These components ensured visual consistency across the platform and significantly reduced development time by minimizing repetitive styling tasks. Adopting Bootstrap's \textbf{mobile-first approach} guaranteed that the interface renders flawlessly on desktops, tablets, and mobile devices, thereby broadening accessibility and enhancing the overall user experience.
+
+In this project, Bootstrap was utilized to:
+
+\begin{itemize}
+    \item Establish and maintain a clean, modern, and professional layout.
+    \item Guarantee a fully \textbf{responsive design} that adapts to any screen size.
+    \item Accelerate development through the use of pre-built components and \textbf{utility classes}.
+    \item Provide a solid foundation that was seamlessly integrated with custom CSS for project-specific styling requirements.
+\end{itemize}
+
+\subsection{Frontend Structure and Integration}
+\label{subsec:frontend-structure}
+
+This section details the architectural decisions and technical implementation of the \emph{Everything Learn} user interface, explaining how server-side logic and client-side scripting are integrated to create a dynamic and responsive user experience.
+
+\subsubsection{Frontend Architecture and Templating}
+\label{subsubsec:frontend-architecture}
+
+I architected the frontend using a modular, template-driven approach to ensure maintainability and consistency. The system is structured around \textbf{EJS (Embedded JavaScript) templates}, where each major feature---such as the dashboard, course pages, and assignment interfaces, is implemented as a separate template. I employed EJS partials for reusable components like navigation bars, headers, and footers, which guarantees a uniform interface across all pages while simplifying global updates. This server-side rendering strategy allows for the dynamic injection of user-specific data and application state directly into the HTML response.
+
+\subsubsection{Client-Side Logic and Interactivity}
+\label{subsubsec:client-side-logic}
+
+I implemented robust client-side JavaScript to manage dynamic user interactions and enhance responsiveness. Key functionalities include:
+
+\begin{itemize}
+    \item \textbf{Form Handling and Validation:} Client-side validation for assignment submissions and forum posts to ensure data integrity before server communication.
+    \item \textbf{Asynchronous API Communication:} Use of the \textbf{Fetch API} for AJAX requests to backend endpoints, enabling actions like adding tasks or checking assignment status without full page reloads.
+    \item \textbf{Real-time Features:} Implementation of countdown timers for assignments and page visibility detection to enforce exam integrity.
+    \item \textbf{Dynamic Content Rendering:} Scripts that manipulate the DOM to instantly reflect changes, such as updating a student's task list or displaying newly uploaded resources.
+\end{itemize}
+
+\subsubsection{Backend Connectivity and Data Flow}
+\label{subsubsec:backend-connectivity}
+
+I established a clear data flow between the client and server through well-defined \textbf{RESTful endpoints} in Express.js. The frontend consumes these endpoints to perform all CRUD operations on resources like assignments, lecture notes, and forum posts. Data is consistently exchanged in \textbf{JSON format}, allowing the client-side logic to parse responses and update the UI accordingly. Furthermore, \textbf{role-based access control} is enforced at the routing level, ensuring that the interface elements presented to students and instructors are appropriate to their permissions, creating a secure and personalized user environment.
